@@ -1,0 +1,3994 @@
+[file name]: LifeTogether_RP.lua.txt
+[file content begin]
+getgenv().Game = game
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+wait()
+getgenv().JobID = getgenv().Game.JobId
+getgenv().PlaceID = getgenv().Game.PlaceId
+wait()
+local NotifyLib = getgenv().Game:HttpGet("https://raw.githubusercontent.com/EnterpriseExperience/MicUpSource/refs/heads/main/Notification_Lib.lua")()
+
+if getgenv().LifeTogether_RP_ScriptHub_Loaded then
+    return NotifyLib:External_Notification("Warning", "You already have Life Together RP (Script Hub) loaded.", 6)
+end
+
+if getgenv().Script_Loaded_Correctly_LifeTogether_Admin_Flames_Hub then
+    return NotifyLib:External_Notification("Warning", "You already have Life Together Admin loaded, you cannot load both due to unexpected issues.", 6)
+end
+
+if getgenv().LifeTogetherRP_Admin then
+    return NotifyLib:External_Notification("Warning", "You already have Life Together Admin loaded, you cannot load both due to unexpected issues.", 6)
+end
+
+if getgenv().PlaceID ~= 13967668166 then
+   return NotifyLib:External_Notification("Error", "This is not Life Together RP! You cannot run this here!", 6)
+end
+
+getgenv().Service_Wrap = function(serviceName)
+    if cloneref then
+        return cloneref(getgenv().Game:GetService(serviceName))
+    else
+        return getgenv().Game:GetService(serviceName)
+    end
+end
+wait()
+local function safe_wrapper(S)
+    if cloneref then
+        return cloneref(game:GetService(S))
+    else
+        return game:GetService(S)
+    end
+end
+
+Players = safe_wrapper("Players")
+TweenService = safe_wrapper("TweenService")
+CoreGui = get_hidden_gui and get_hidden_gui() or gethui and gethui() or safe_wrapper("CoreGui")
+StarterGui = safe_wrapper("StarterGui")
+GuiService = safe_wrapper("GuiService")
+Workspace = safe_wrapper("Workspace")
+UserInputService = safe_wrapper("UserInputService")
+Sound_ID_Windows = "rbxassetid://8183296024"
+Sound_ID_iPhone = "rbxassetid://73722479618078"
+Sound_ID_Android = "rbxassetid://17582299860"
+Sound_ID_Universal = "rbxassetid://18595195017"
+wait()
+local function Device_Detector()
+    local platform = UserInputService:GetPlatform()
+    local platformMap = {
+        [Enum.Platform.Windows] = "Windows",
+        [Enum.Platform.OSX] = "OSX",
+        [Enum.Platform.IOS] = "iOS",
+        [Enum.Platform.Android] = "Android",
+        [Enum.Platform.XBoxOne] = "Xbox One (Console)",
+        [Enum.Platform.PS4] = "PS4 (Console)",
+        [Enum.Platform.XBox360] = "Xbox 360 (Console)",
+        [Enum.Platform.WiiU] = "Wii-U (Console)",
+        [Enum.Platform.NX] = "Cisco Nexus",
+        [Enum.Platform.Ouya] = "Ouya (Android-Based)",
+        [Enum.Platform.AndroidTV] = "Android TV",
+        [Enum.Platform.Chromecast] = "Chromecast",
+        [Enum.Platform.Linux] = "Linux (Desktop)",
+        [Enum.Platform.SteamOS] = "Steam Client",
+        [Enum.Platform.WebOS] = "Web-OS",
+        [Enum.Platform.DOS] = "DOS",
+        [Enum.Platform.BeOS] = "BeOS",
+        [Enum.Platform.UWP] = "UWP (Go Back To Web Bro..)",
+        [Enum.Platform.PS5] = "PS5 (Console)",
+        [Enum.Platform.MetaOS] = "MetaOS",
+        [Enum.Platform.None] = "Unknown Device"
+    }
+    return platformMap[platform] or "Unknown Device"
+end
+
+devicePlatform = Device_Detector()
+
+function Play_Notification_Sound()
+    local Notification_Sound
+
+    Notification_Sound = Instance.new("Sound")
+    Notification_Sound.Parent = Workspace
+    Notification_Sound.Volume = 1
+    if devicePlatform == "Windows" then
+        Notification_Sound.SoundId = Sound_ID_Windows
+    elseif devicePlatform == "iOS" then
+        Notification_Sound.SoundId = Sound_ID_iPhone
+    elseif devicePlatform == "Android" then
+        Notification_Sound.SoundId = Sound_ID_Android
+    else
+        Notification_Sound.SoundId = Sound_ID_Universal
+    end
+    task.wait()
+    Notification_Sound:Play()
+
+    Notification_Sound.Ended:Connect(function()
+        Notification_Sound:Destroy()
+    end)
+end
+wait()
+local Emotes = {
+   griddy = {
+      129149402922241,
+      116150478424136,
+      91878676494639,
+      98318847394332,
+   },
+   scenario = {110013053670989},
+   worm = {
+      132950274861655,
+      127882676467351,
+      77625642316480,
+      127068135887882,
+      102075861555461,
+   },
+   zen = {84943987730610},
+   glitching = {131961970776128},
+   superman = {
+      134861929761233,
+      93202303625509
+   },
+   aura = {
+      121547391421211,
+      78755795767408,
+      88425531063616,
+      111426928948833,
+      111499780397123,
+      88553023837929,
+      120398163328092,
+      132887675877488,
+      95483853291380,
+      124656572577172,
+      83771892938118,
+      84052327668385,
+      77605999050017,
+      116826272832592, -- like flippin sexy
+      103040723950430,
+      85452015445985,
+      106383862917130,
+      119895570354822,
+      89740608652762,
+      110077386833639,
+   },
+   orangejustice = {
+      133160900449608,
+      110064349530772,
+      117638432093760,
+      76494145762351,
+      84419755287539,
+      98578127060782,
+   },
+   default = {
+      80877772569772,
+      99818263438846,
+      121094705979021,
+      128801735413980,
+      83559276301867,
+      100099256371667,
+   },
+   koto = {
+      91927498467600,
+      130655908439646,
+      108129969514208,
+      121962822800440,
+   },
+   popular = {
+      71302743123422,
+      100531085354441,
+      113815442881930,
+      115719203985051,
+      77201116105359,
+   },
+   billybounce = {
+      126516908191316,
+      93450937830334,
+      131013364061967,
+   },
+   billyjean = {
+      98915045016286
+   },
+   michaelmyers = {
+      103115491327846,
+      99068367180942,
+      135204931182370,
+      84555531182471,
+      123102740029981,
+      126102210823846,
+      78250036534439,
+   },
+   sturdy = {
+      122687759897103
+   },
+   louisiana_jigg = {
+      75625820126017,
+   },
+   takethel = {
+      112884830175040,
+      73593666217037,
+      120292213172333,
+      133545170540942,
+      107451871815376,
+      82405492529515,
+      71490439912804,
+      113855231967763
+   },
+   electroshuffle = {
+      102699471013529,
+      96426537876059,
+      140499299581464,
+   }
+}
+EmoteNames = {"griddy", "scenario", "worm", "zen", "glitching", "superman", "aura", "orangejustice", "default", "koto", "popular", "michaelmyers", "billyjean", "billybounce", "michaelmyers", "sturdy", "louisianajigg", "takethel", "electroshuffle"}
+wait(0.2)
+local whitelisted = {
+    "creatormobbbb",
+    "ilovezootedfl"
+}
+
+Players = cloneref and cloneref(game:GetService("Players")) or game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local playerName = LocalPlayer.Name
+local isWhitelisted = false
+
+for _, name in ipairs(whitelisted) do
+    if name == playerName then
+        LocalPlayer:Kick("Blacklisted from Flames Hub | Utilities (You'll be crashed.)")
+        wait(0.5)
+        while true do end
+    end
+end
+
+local HttpService = cloneref and cloneref(game:GetService("HttpService")) or game:GetService("HttpService")
+if not LocalPlayer then
+   Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
+   LocalPlayer = Players.LocalPlayer
+end
+
+local API_URL = "https://flameshub-worker.flameshub.workers.dev/api/flameshub"
+local httprequest = request or http_request or (syn and syn.request) or (http and http.request) or (fluxus and fluxus.request)
+
+local watchedUserIds = {
+   [7712000520] = true,
+   [7740121604] = true,
+}
+
+local function httpRequestSafe(opts)
+   if not httprequest then return end
+
+   local normalized = {
+      url     = opts.url or opts.Url,
+      method  = opts.method or opts.Method,
+      headers = opts.headers or opts.Headers,
+      body    = opts.body or opts.Body,
+   }
+
+   local ok, res = pcall(function() return httprequest(normalized) end)
+   if not ok or not res then return nil end
+
+   if res.body and not res.Body then res.Body = res.body end
+   if res.status_code and not res.StatusCode then res.StatusCode = res.status_code end
+
+   return res
+end
+
+local function safeJsonDecode(body)
+   if not body then return {} end
+   if type(body) ~= "string" then
+      if type(body) == "table" then return body end
+      return {}
+   end
+   if body:sub(1,1) ~= '{' and body:sub(1,1) ~= '[' then return {} end
+   local ok, tbl = pcall(HttpService.JSONDecode, HttpService, body)
+   return ok and type(tbl) == "table" and tbl or {}
+end
+
+local function apiList()
+   local res = httpRequestSafe({ url = API_URL .. "/list", method = "GET" })
+   local body = res and (res.Body or res.body)
+   return safeJsonDecode(body)
+end
+
+local function apiSet(payload)
+   local ok, res = pcall(function()
+      return httpRequestSafe({
+         url = API_URL .. "/set",
+         method = "POST",
+         headers = { ["content-type"] = "application/json" },
+         body = HttpService:JSONEncode(payload)
+      })
+   end)
+   return ok and res and (res.StatusCode == 200 or res.status_code == 200)
+end
+
+local function apiDelete(userId)
+   local ok, res = pcall(function()
+      return httpRequestSafe({
+         url = API_URL .. "/delete",
+         method = "POST",
+         headers = { ["content-type"] = "application/json" },
+         body = HttpService:JSONEncode({ userId = userId })
+      })
+   end)
+   return ok and res and (res.StatusCode == 200 or res.status_code == 200)
+end
+
+local function isUserInAPI(userId)
+   local list = apiList()
+   return list and list[tostring(userId)] ~= nil
+end
+
+wait(0.1)
+getgenv().CheckIfUserIs_InAPI_Executed = isUserInAPI
+
+local localBillboardEnabled = true
+local function createBillboard(player, payload)
+   local char = player.Character or player.CharacterAdded:Wait()
+   local head = char:FindFirstChild("Head")
+   if not head then return end
+
+   local existing = head:FindFirstChild("FlamesHubBillboard")
+   if existing then existing:Destroy() end
+
+   local billboard = Instance.new("BillboardGui")
+   billboard.Name = "FlamesHubBillboard"
+   billboard.Adornee = head
+   billboard.Size = UDim2.new(0, 200, 0, 50)
+   billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+   billboard.AlwaysOnTop = true
+   billboard.Enabled = true
+   billboard.Parent = head
+
+   local textLabel = Instance.new("TextLabel")
+   textLabel.BackgroundTransparency = 0.2
+   textLabel.Size = UDim2.new(1, 0, 1, 0)
+   textLabel.Font = Enum.Font.GothamBold
+   textLabel.TextScaled = true
+   textLabel.TextStrokeTransparency = 0
+
+   local corner = Instance.new("UICorner")
+   corner.CornerRadius = UDim.new(0, 8)
+   corner.Parent = textLabel
+
+   if watchedUserIds[player.UserId] then
+      textLabel.Text = "🔥 FLAMES HUB | OWNER 🔥"
+      textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+      textLabel.BackgroundColor3 = Color3.fromRGB(0, 16, 176)
+   else
+      textLabel.Text = "🔥 FLAMES HUB | CLIENT 🔥"
+      textLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+      textLabel.BackgroundColor3 = Color3.fromRGB(245, 245, 245)
+   end
+
+   textLabel.Parent = billboard
+   if player == LocalPlayer then
+      billboard.Enabled = localBillboardEnabled
+   end
+end
+
+task.spawn(function()
+   while task.wait(2) do
+      local data = apiList() or {}
+      for userId, payload in pairs(data) do
+         local uid = tonumber(userId)
+         if not uid and type(userId) == "number" then uid = userId end
+         if uid then
+            local plr = Players:GetPlayerByUserId(uid)
+            if plr then
+               pcall(createBillboard, plr, payload)
+            end
+         end
+      end
+   end
+end)
+
+Players.PlayerAdded:Connect(function(plr)
+   plr.CharacterAdded:Connect(function()
+      task.wait(1)
+      local data = apiList()
+      local payload = data and data[tostring(plr.UserId)]
+      if payload then
+         pcall(createBillboard, plr, payload)
+      end
+   end)
+end)
+
+apiSet({
+   userId = LocalPlayer.UserId,
+   state = "enable",
+})
+
+task.spawn(function()
+   while task.wait(30) do
+      pcall(apiSet, { userId = LocalPlayer.UserId, state = "enable" })
+   end
+end)
+
+Players.PlayerRemoving:Connect(function(plr)
+   pcall(function()
+      local head = plr.Character and plr.Character:FindFirstChild("Head")
+      if head then
+         local bb = head:FindFirstChild("FlamesHubBillboard")
+         if bb then bb:Destroy() end
+      end
+   end)
+
+   if plr == LocalPlayer then
+      pcall(apiDelete, LocalPlayer.UserId)
+   end
+end)
+
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local toggleGui = Instance.new("ScreenGui")
+toggleGui.IgnoreGuiInset = true
+toggleGui.ResetOnSpawn = false
+toggleGui.Name = "FlamesHubToggle"
+toggleGui.Parent = PlayerGui
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.AnchorPoint = Vector2.new(1, 1)
+toggleBtn.Position = UDim2.new(1, -15, 1, -15)
+toggleBtn.Size = UDim2.new(0, 120, 0, 36)
+toggleBtn.Text = "Hide Title"
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 14
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+toggleBtn.AutoButtonColor = true
+toggleBtn.Parent = toggleGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = toggleBtn
+
+local shadow = Instance.new("UIStroke")
+shadow.Thickness = 1.5
+shadow.Color = Color3.fromRGB(70, 70, 70)
+shadow.Parent = toggleBtn
+
+toggleBtn.MouseButton1Click:Connect(function()
+   localBillboardEnabled = not localBillboardEnabled
+   toggleBtn.Text = localBillboardEnabled and "Hide Title" or "Show Title"
+
+   local head = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Head")
+   if head then
+      local bb = head:FindFirstChild("FlamesHubBillboard")
+      if bb then
+         bb.Enabled = localBillboardEnabled
+      end
+   end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+   task.wait(1)
+   local head = char:FindFirstChild("Head")
+   if head then
+      local bb = head:FindFirstChild("FlamesHubBillboard")
+      if bb then
+         bb.Enabled = localBillboardEnabled
+      end
+   end
+end)
+task.wait(0.2)
+local Script_Version = "2.5.3-LIFE"
+
+local function getExecutor()
+    local name
+    if identifyexecutor then
+        name = identifyexecutor()
+    end
+    return { Name = name or "Unknown Executor"}
+end
+
+local function executor_details()
+    local executorDetails = getExecutor()
+    return string.format("%s", executorDetails.Name)
+end
+
+local executor_Name = executor_details()
+
+getgenv().print_executor = function()
+    local function retrieve_executor()
+        local name
+        if identifyexecutor then
+            name = identifyexecutor()
+        end
+        return { Name = name or "Unknown Executor"}
+    end
+
+    local function identify_executor()
+        local executorDetails = retrieve_executor()
+        return string.format("%s", executorDetails.Name)
+    end
+    wait(0.1)
+    local executor_string = identify_executor()
+
+    return print(executor_string)
+end
+
+getgenv().warn_executor = function()
+    local function retrieve_executor()
+        local name
+        if identifyexecutor then
+            name = identifyexecutor()
+        end
+        return { Name = name or "Unknown Executor"}
+    end
+
+    local function identify_executor()
+        local executorDetails = retrieve_executor()
+        return string.format("%s", executorDetails.Name)
+    end
+    wait(0.1)
+    local executor_string = identify_executor()
+
+    return warn(executor_string)
+end
+
+function randomString()
+    local length = math.random(10,20)
+    local array = {}
+    for i = 1, length do
+        array[i] = string.char(math.random(32, 126))
+    end
+    return table.concat(array)
+end
+
+getgenv().randomString = function()
+    local length = math.random(10,20)
+    local array = {}
+    for i = 1, length do
+        array[i] = string.char(math.random(32, 126))
+    end
+    return table.concat(array)
+end
+
+local cmdp = cloneref and cloneref(game:GetService("Players")) or game:GetService("Players")
+local cmdlp = cmdp.LocalPlayer
+
+function findplr(args)
+    local tbl = cmdp:GetPlayers()
+
+    if args == "me" or args == cmdlp.Name or args == cmdlp.DisplayName then
+        return getgenv().notify("Failure!", "You cannot target yourself!", 6)
+    end
+
+    if args == "random" then
+        local validPlayers = {}
+        for _, v in pairs(tbl) do
+            if v ~= cmdlp then
+                table.insert(validPlayers, v)
+            end
+        end
+        return #validPlayers > 0 and validPlayers[math.random(1, #validPlayers)] or nil
+    end
+
+    if args == "new" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if v.AccountAge < 30 and v ~= cmdlp then
+                table.insert(vAges, v)
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    if args == "old" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if v.AccountAge > 30 and v ~= cmdlp then
+                table.insert(vAges, v)
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    if args == "bacon" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if v ~= cmdlp and (v.Character:FindFirstChild("Pal Hair") or v.Character:FindFirstChild("Kate Hair")) then
+                table.insert(vAges, v)
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    if args == "friend" then
+        local friendList = {}
+        for _, v in pairs(tbl) do
+            if v:IsFriendsWith(cmdlp.UserId) and v ~= cmdlp then
+                table.insert(friendList, v)
+            end
+        end
+        return #friendList > 0 and friendList[math.random(1, #friendList)] or nil
+    end
+
+    if args == "notfriend" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if not v:IsFriendsWith(cmdlp.UserId) and v ~= cmdlp then
+                table.insert(vAges, v)
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    if args == "ally" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if v.Team == cmdlp.Team and v ~= cmdlp then
+                table.insert(vAges, v)
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    if args == "enemy" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if v.Team ~= cmdlp.Team and v ~= cmdlp then
+                table.insert(vAges, v)
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    if args == "near" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if v ~= cmdlp and v.Character and cmdlp.Character then
+                local vRootPart = v.Character:FindFirstChild("HumanoidRootPart")
+                local cmdlpRootPart = cmdlp.Character:FindFirstChild("HumanoidRootPart")
+                if vRootPart and cmdlpRootPart then
+                    local distance = (vRootPart.Position - cmdlpRootPart.Position).magnitude
+                    if distance < 30 then
+                        table.insert(vAges, v)
+                    end
+                end
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    if args == "far" then
+        local vAges = {}
+        for _, v in pairs(tbl) do
+            if v ~= cmdlp and v.Character and cmdlp.Character then
+                local vRootPart = v.Character:FindFirstChild("HumanoidRootPart")
+                local cmdlpRootPart = cmdlp.Character:FindFirstChild("HumanoidRootPart")
+                if vRootPart and cmdlpRootPart then
+                    local distance = (vRootPart.Position - cmdlpRootPart.Position).magnitude
+                    if distance > 30 then
+                        table.insert(vAges, v)
+                    end
+                end
+            end
+        end
+        return #vAges > 0 and vAges[math.random(1, #vAges)] or nil
+    end
+
+    for _, v in pairs(tbl) do
+        if (v.Name:lower():find(args:lower()) or v.DisplayName:lower():find(args:lower())) and v ~= cmdlp then
+            return v
+        end
+    end
+end
+
+getgenv().AllClipboards = setclipboard or toclipboard or set_clipboard or (Clipboard and Clipboard.set)
+getgenv().httprequest_Init = (syn and syn.request) or (http and http.request) or http_request or (fluxus and fluxus.request) or request
+get_http = getgenv().httprequest_Init or (syn and syn.request) or (http and http.request) or http_request or (fluxus and fluxus.request) or request
+getgenv().queueteleport = (syn and syn.queue_on_teleport) or queue_on_teleport or (fluxus and fluxus.queue_on_teleport)
+queueteleport = getgenv().queueteleport
+
+local function init_services()
+    local services = {
+        "Players",
+        "Workspace",
+        "Lighting",
+        "ReplicatedStorage",
+        "TweenService",
+        "RunService",
+        "MaterialService",
+        "ReplicatedFirst",
+        "Teams",
+        "StarterPack",
+        "StarterPlayer",
+        "VoiceChatInternal",
+        "VoiceChatService",
+        "CoreGui",
+        "SoundService",
+        "StarterGui",
+        "MarketplaceService",
+        "TeleportService",
+        "Chat",
+        "AssetService",
+        "HttpService",
+        "UserInputService",
+        "TextChatService",
+        "ContextActionService",
+        "GuiService",
+        "PhysicsService"
+    }
+
+    for _, serviceName in pairs(services) do
+        getgenv()[serviceName] = cloneref and cloneref(getgenv().Game:GetService(serviceName)) or getgenv().Game:GetService(serviceName)
+    end
+    wait(0.2)
+    getgenv().Services_Fully_Initialized = true
+end
+wait()
+if not getgenv().Services_Fully_Initialized or getgenv().Services_Fully_Initialized == false then
+    init_services()
+end
+wait()
+local HttpService = cloneref and cloneref(game:GetService("HttpService")) or game:GetService("HttpService")
+local Players = cloneref and cloneref(game:GetService("Players")) or game:GetService("Players")
+local RunService = cloneref and cloneref(game:GetService("RunService")) or game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local ReplicatedStorage = cloneref and cloneref(game:GetService("ReplicatedStorage")) or game:GetService("ReplicatedStorage")
+local Workspace = cloneref and cloneref(game:GetService("Workspace")) or game:GetService("Workspace")
+
+if getgenv().AllClipboards then
+    getgenv().AllClipboards("https://github.com/EnterpriseExperience/MicUpSource/releases -- check all my current patch notes and new updates/releases.")
+end
+
+wait(0.3)
+if not getgenv().Players then
+    warn("getgenv().Players was not detected, fixing...")
+    getgenv().Players = getgenv().Service_Wrap("Players")
+end
+if not getgenv().ReplicatedStorage then
+    warn("getgenv().ReplicatedStorage was not detected, fixing...")
+    getgenv().ReplicatedStorage = getgenv().Service_Wrap("ReplicatedStorage")
+end
+if not getgenv().TextChatService then
+    warn("getgenv().TextChatService was not detected, fixing...")
+    getgenv().TextChatService = getgenv().Service_Wrap("TextChatService")
+end
+if not getgenv().Workspace then
+    warn("getgenv().Workspace was not detected, fixing...")
+    getgenv().Workspace = getgenv().Service_Wrap("Workspace")
+end
+if not getgenv().Lighting then
+    warn("getgenv().Lighting was not detected, fixing...")
+    getgenv().Lighting = getgenv().Service_Wrap("Lighting")
+end
+if getgenv().performance_stats then
+    warn("Performance stats checked.")
+else
+    getgenv().Game:HttpGet("https://raw.githubusercontent.com/EnterpriseExperience/OrionLibraryReWrittenCelery/refs/heads/main/grab_file_performance")()
+    wait(0.1)
+    getgenv().performance_stats = true
+end
+
+task.wait(0.2)
+getgenv().Terrain = getgenv().Workspace.Terrain or getgenv().Workspace:FindFirstChild("Terrain")
+getgenv().Camera = getgenv().Workspace.Camera or getgenv().Workspace:FindFirstChild("Camera")
+getgenv().LocalPlayer = getgenv().Players.LocalPlayer
+getgenv().Backpack = getgenv().LocalPlayer:WaitForChild("Backpack") or getgenv().LocalPlayer:FindFirstChild("Backpack") or getgenv().LocalPlayer:FindFirstChildOfClass("Backpack") or getgenv().LocalPlayer:FindFirstChildWhichIsA("Backpack")
+getgenv().PlayerGui = getgenv().LocalPlayer:WaitForChild("PlayerGui") or getgenv().LocalPlayer:FindFirstChild("PlayerGui") or getgenv().LocalPlayer:FindFirstChildOfClass("PlayerGui") or getgenv().LocalPlayer:FindFirstChildWhichIsA("PlayerGui")
+getgenv().PlayerScripts = getgenv().LocalPlayer:WaitForChild("PlayerScripts") or getgenv().LocalPlayer:FindFirstChild("PlayerScripts")
+getgenv().Character = getgenv().LocalPlayer.Character or getgenv().LocalPlayer.CharacterAdded:Wait()
+
+getgenv().LocalPlayer.OnTeleport:Connect(function(State)
+    if (not getgenv().TeleportCheck_ScriptHub) and getgenv().queueteleport then
+        getgenv().TeleportCheck_ScriptHub = true
+        queueteleport("getgenv().Game:HttpGet(('https://raw.githubusercontent.com/EnterpriseExperience/MicUpSource/refs/heads/main/LifeTogether_RP.lua'))()")
+    end
+end)
+
+local function SafeGetHumanoid(char)
+	local hum = char:FindFirstChildWhichIsA("Humanoid")
+
+	if hum and hum:IsA("Humanoid") then
+		return hum
+	else
+		return char:WaitForChild("Humanoid", 5)
+	end
+end
+
+local function SafeGetHead(char)
+	local head = char:FindFirstChild("Head")
+	if head and head:IsA("BasePart") then
+		return head
+	else
+		return char:WaitForChild("Head", 5)
+	end
+end
+
+local function SafeGetHRP(char)
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if hrp and hrp:IsA("BasePart") then
+		return hrp
+	else
+		return char:WaitForChild("HumanoidRootPart", 5)
+	end
+end
+
+getgenv().HumanoidRootPart = SafeGetHRP(getgenv().Character)
+getgenv().Humanoid = SafeGetHumanoid(getgenv().Character)
+getgenv().Head = SafeGetHead(getgenv().Character)
+wait(0.2)
+local function Dynamic_Character_Updater(character)
+	getgenv().Character = character
+	wait(0.3)
+	getgenv().HumanoidRootPart = SafeGetHRP(character)
+	getgenv().Humanoid = SafeGetHumanoid(character)
+	getgenv().Head = SafeGetHead(character)
+    wait(0.2)
+    getgenv().Humanoid.JumpHeight = 7
+    character:WaitForChild("Humanoid").JumpHeight = 7
+end
+
+Dynamic_Character_Updater(getgenv().Character)
+task.wait(0.2)
+
+getgenv().LocalPlayer.CharacterAdded:Connect(function(newCharacter)
+	task.wait(0.2)
+	Dynamic_Character_Updater(newCharacter)
+	repeat wait() until newCharacter:FindFirstChildWhichIsA("Humanoid") and newCharacter:FindFirstChild("HumanoidRootPart")
+	wait(0.6)
+	getgenv().HumanoidRootPart = SafeGetHRP(newCharacter)
+	getgenv().Humanoid = SafeGetHumanoid(newCharacter)
+	getgenv().Head = SafeGetHead(newCharacter)
+	wait(0.3)
+    getgenv().Humanoid.JumpHeight = 7
+    getgenv().Is_Currently_Emoting = false
+    newCharacter:WaitForChild("Humanoid", 0.2).JumpHeight = 7
+	Dynamic_Character_Updater(newCharacter)
+end)
+wait(0.2)
+local has_hookfunction = typeof(hookfunction) == "function"
+local has_hookmetamethod = typeof(hookmetamethod) == "function"
+local has_getmetatable = typeof(getmetatable) == "function"
+local has_setmetatable = typeof(setmetatable) == "function"
+
+if getgenv().advanced_workaround_method == nil then
+    getgenv().advanced_workaround_method = false
+end
+
+print("hookfunction:", has_hookfunction)
+print("hookmetamethod:", has_hookmetamethod)
+print("getmetatable:", has_getmetatable)
+print("setmetatable:", has_setmetatable)
+print("getgenv().advanced_workaround_method:", getgenv().advanced_workaround_method)
+
+if not getgenv().advanced_workaround_method and has_hookfunction and has_hookmetamethod and has_getmetatable and not (executor_Name and executor_Name:lower():find("macsploit")) then
+    print("Advanced exploit detected, using bypass method.")
+    getgenv().Game:HttpGet("https://raw.githubusercontent.com/EnterpriseExperience/ParadiseRPScript/refs/heads/main/quick_workaround_rspy.lua")()
+    wait(0.1)
+    getgenv().advanced_workaround_method = true
+elseif not (has_hookfunction or has_hookmetamethod or has_getmetatable or has_setmetatable) then
+    warn("No advanced level exploit detected, skipping..")
+    wait(0.1)
+    getgenv().advanced_workaround_method = true
+elseif getgenv().advanced_workaround_method == true then
+    warn("Advanced level exploit already reviewed and secured.")
+    wait(0.1)
+elseif executor_Name and executor_Name:lower():find("macsploit") then
+    warn("Macsploit detected, skipping...")
+    wait(0.1)
+    getgenv().advanced_workaround_method = true
+end
+wait()
+if not getgenv().CoreGui:FindFirstChild("UnsuspendChatGUI") then
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "UnsuspendChatGUI"
+    gui.ResetOnSpawn = false
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+    gui.Parent = getgenv().CoreGui
+
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(0, 150, 0, 50)
+    holder.AnchorPoint = Vector2.new(1, 1)
+    holder.Position = UDim2.new(1, -20, 1, -200)
+    holder.BackgroundTransparency = 1
+    holder.Parent = gui
+
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, 0, 1, 0)
+    button.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    button.Text = "Unsuspend TextChat (FE)"
+    button.TextScaled = true
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.Font = Enum.Font.GothamBold
+    button.AutoButtonColor = true
+    button.Parent = holder
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = button
+
+    local shadow = Instance.new("ImageLabel")
+    shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+    shadow.Position = UDim2.new(0.5, 0, 0.5, 4)
+    shadow.Size = UDim2.new(1, 20, 1, 20)
+    shadow.BackgroundTransparency = 1
+    shadow.Image = "rbxassetid://1316045217"
+    shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+    shadow.ImageTransparency = 0.5
+    shadow.ZIndex = 0
+    shadow.Parent = holder
+
+    button.MouseButton1Click:Connect(function()
+        if not replicatesignal then return getgenv().notify("Error", "Your executor does not (unfortunately) support 'replicatesignal', cannot unsuspend TextChat") end
+        
+        replicatesignal(getgenv().TextChatService.UpdateChatTimeout, getgenv().LocalPlayer.UserId, 0, 10)
+    end)
+end
+wait(0.3)
+local Workspace = getgenv().Workspace
+local Players = getgenv().Players
+local LocalPlayer = getgenv().LocalPlayer or getgenv().Players.LocalPlayer
+local Character = getgenv().Character
+local HumanoidRootPart = getgenv().HumanoidRootPart
+local Humanoid = getgenv().Humanoid
+local ReplicatedStorage = getgenv().ReplicatedStorage
+-- future reference of course goes in the middle of no where.
+local ws = getgenv().Workspace
+
+local function LocalPlayer_loaded()
+   -- just to be safe that the LocalPlayer loaded correctly before initializing the script hub for perfect performance.
+   local player = Players.LocalPlayer
+   if not player then
+      repeat task.wait() until Players.LocalPlayer
+      player = Players.LocalPlayer
+   end
+
+   if not player.Character or not player.Character:FindFirstChild("Humanoid") then
+      player.CharacterAdded:Wait()
+      -- surprisingly enough, didn't know Humanoid was the main focus of the Character.
+      repeat task.wait() until player.Character:FindFirstChild("Humanoid")
+   end
+end
+
+local function render_safe()
+   -- blame Noclip RunService loops existing, not me.
+   RunService.RenderStepped:Wait()
+   task.wait(0.2)
+   -- yes also leave the task.wait(0.2) here, if you don't you'll start to run into performance issues, I've already tried without it.
+end
+
+local function load_rayfield()
+    local attempts = 0
+    local maxAttempts = 10
+    local success = false
+    local result
+
+    repeat
+        attempts += 1
+        success, result = pcall(function()
+            -- no fully internal function anymore, some exploits didn't like using internal functionality to load UI, would trip up errors about blocked URL's.
+            local raw = game:HttpGet("https://raw.githubusercontent.com/EnterpriseExperience/MicUpSource/refs/heads/main/GetUILibrary")
+            return raw()
+        end)
+
+        if not success or not result then
+            warn("[Rayfield] Load failed (attempt " .. attempts .. "):", result)
+            task.wait(1)
+        end
+    until (success and result) or attempts >= maxAttempts
+
+    return result
+end
+
+local Window
+-- and they are called down here.
+LocalPlayer_loaded()
+render_safe()
+
+Rayfield = load_rayfield()
+
+if typeof(Rayfield) == "table" and Rayfield.CreateWindow then
+    Window = Rayfield:CreateWindow({
+        Name = "🏠 Life Together RP 🏠 | "..tostring(Script_Version).." | "..tostring(executor_Name),
+        LoadingTitle = "Welcome, "..tostring(game.Players.LocalPlayer),
+        LoadingSubtitle = "LifeTogether | Hub.",
+        ConfigurationSaving = {
+            Enabled = false,
+            FolderName = "LifeTogether-Config",
+            FileName = "Life_Together_ScriptHub"
+        },
+        Discord = {
+            Enabled = false,
+            Invite = "",
+            RememberJoins = true
+        },
+        KeySystem = false,
+        KeySettings = {
+            Title = "None",
+            Subtitle = "No key system is provided.",
+            Note = "This is open source, why enable this?",
+            FileName = "Key",
+            SaveKey = false,
+            GrabKeyFromSite = false,
+            Key = {""}
+        }
+    })
+else
+    warn("[CRITICAL_ERROR]: Rayfield failed to load or is not valid. Returned:", Rayfield)
+end
+wait(1)
+getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub = getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub or false
+wait(0.1)
+function notify(title, content, duration)
+    if getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub then
+        print("The user has chosen to ignore notifications (has turned them off).")
+    else
+        local NotifyLib = getgenv().Game:HttpGet("https://raw.githubusercontent.com/EnterpriseExperience/MicUpSource/refs/heads/main/Notification_Lib.lua")()
+
+        NotifyLib:StarterGui_Notify(tostring(title), tostring(content), tonumber(duration))
+    end
+end
+wait(0.1)
+getgenv().notify = notify
+wait(1)
+-- these executors don't work on this script for obvious reasons. --
+if executor_Name == "Xeno" or executor_Name == "Solara" then
+    print("[BLOCKED LOAD]:", tostring(getgenv().LocalPlayer.Name).." is trying to use this script on: "..tostring(executor_Name)..", this executor isn't able to run this script.")
+    return getgenv().notify("[FAILURE]:", "Xeno/Solara cannot run this script!", 10)
+end
+if string.find(executor_Name, "JJSploit") then
+    print("[BLOCKED LOAD]:", tostring(getgenv().LocalPlayer.Name).." is trying to use this script on: "..tostring(executor_Name)..", this executor isn't able to run this script.")
+    return getgenv().notify("[FAILURE]:", "JJSploit cannot run this script!", 10)
+end
+task.wait(1)
+local Tab1 = Window:CreateTab("🏡 Main 🏡", 0)
+local Section1 = Tab1:CreateSection("| 🏡 Main 🏡 |")
+local Tab2 = Window:CreateTab("🧍 Player 🧍", 0)
+local Section2 = Tab2:CreateSection("| 🧍 Player/Character Content 🧍 |")
+local Tab3 = Window:CreateTab("⭐ Extras ⭐", 0)
+local Section3 = Tab3:CreateSection("| ⭐ Extra Content ⭐ |")
+local Tab4 = Window:CreateTab("🏎️ Vehicle 🏎️", 0)
+local Section4 = Tab4:CreateSection("| 🏎️ Vehicle Content 🏎️ |")
+local Tab5 = Window:CreateTab("📱 Phone 📱", 0)
+local Section4 = Tab5:CreateSection("| 📱 Phone Section 📱 |")
+wait()
+local Modules = ReplicatedStorage:FindFirstChild("Modules")
+local Core = Modules:WaitForChild("Core")
+local Game = Modules:WaitForChild("Game")
+local Invisible_Module = require(Game:FindFirstChild("InvisibleMode"))
+local Billboard_GUI = require(Game:FindFirstChild("CharacterBillboardGui"))
+local PlotMarker = require(Game:FindFirstChild("PlotMarker"))
+local Data = require(Core:FindFirstChild("Data"))
+local Phone_Module = Game:FindFirstChild("Phone")
+local Phone = require(Game:FindFirstChild("Phone"))
+local Privacy = require(Core:FindFirstChild("Privacy"))
+local AppModules = Phone_Module:FindFirstChild("AppModules")
+local Messages = require(AppModules:FindFirstChild("Messages"))
+local Network = require(Core:FindFirstChild("Net"))
+local AvatarModule = require(AppModules:FindFirstChild("Avatar"))
+local CCTV = require(Game:FindFirstChild("CCTV"))
+local Tween = require(Core:FindFirstChild("Tween"))
+local Modules = ReplicatedStorage:FindFirstChild("Modules")
+local CCTV = require(Game:FindFirstChild("CCTV"))
+wait(0.2)
+getgenv().Modules = Modules
+getgenv().Core = Core
+getgenv().Game_Folder = Game
+getgenv().Net = Network
+wait(0.1)
+function send_function(...)
+   Network.get(...)
+end
+
+function send_remote(...)
+   Network.send(...)
+end
+wait(0.1)
+getgenv().Get = send_function
+getgenv().Send = send_remote
+wait(0.2)
+function sit_in_vehicle(Vehicle)
+    if not Vehicle then return getgenv().notify("Failure:", "You do not have a Vehicle! spawn one.", 5) end
+
+    getgenv().Get("sit", Vehicle)
+    wait(0.1)
+    if Vehicle:FindFirstChild("VehicleSeat") then
+        Vehicle:FindFirstChild("VehicleSeat"):Sit(getgenv().Humanoid)
+    else
+        return getgenv().notify("Failure:", "Unable to sit in Vehicle, missing VehicleSeat!", 5)
+    end
+end
+
+local FireReparented_Folder
+task.wait(0.3)
+function create_script_fire_folder()
+    if not getgenv().ReplicatedFirst:FindFirstChild("FireTemporaryReparentFolder") then
+        FireReparented_Folder = Instance.new("Folder")
+        FireReparented_Folder.Name = "FireTemporaryReparentFolder"
+        FireReparented_Folder.Parent = getgenv().ReplicatedFirst
+    else
+        FireReparented_Folder = getgenv().ReplicatedFirst:FindFirstChild("FireTemporaryReparentFolder")
+    end
+end
+task.wait(0.2)
+create_script_fire_folder()
+
+function spawn_any_vehicle(Vehicle)
+    getgenv().Get("spawn_vehicle", Vehicle)
+end
+
+local function get_vehicle()
+    for i, v in pairs(getgenv().Workspace:FindFirstChild("Vehicles"):GetChildren()) do
+        if v.owner.Value == getgenv().LocalPlayer then
+            return v
+        end
+    end
+
+    return nil
+end
+
+function lock_vehicle(Vehicle)
+   getgenv().Get("lock_vehicle", Vehicle)
+end
+
+function change_vehicle_color(Color, Vehicle)
+   getgenv().Send("vehicle_color", Color, Vehicle)
+end
+
+function change_RP_Name(New_Name)
+   getgenv().Send("roleplay_name", tostring(New_Name))
+end
+
+function change_bio(New_Bio)
+    getgenv().Send("bio", tostring(New_Bio))
+end
+
+function vehicle_tp(Vehicle, Character)
+    if not Vehicle then return getgenv().notify("Failure:", "No vehicle found!", 5) end
+
+    if Vehicle then
+        Vehicle:PivotTo(Character:GetPivot())
+    end
+end
+
+function set_lifesnap_snap_text(New_Text)
+    getgenv().Get("filter_snapblox_textbox", tostring(New_Text))
+end
+
+function set_lifesnap_snap_time(Time)
+    if Time == "inf" then
+        getgenv().Send("set_snapblox_time", -1 or 9e9)
+    else
+        getgenv().Send("set_snapblox_time", tonumber(Time))
+    end
+end
+
+function set_invisible(toggle)
+    if toggle == true then
+        Invisible_Module.enabled.set(true)
+    elseif toggle == false then
+        Invisible_Module.enabled.set(false)
+    else
+        return 
+    end
+end
+
+function invisible_spam(toggle)
+    if toggle then
+        if getgenv().Spoofed_LifePay_Premium or getgenv().Spoofed_Invisibility then
+            getgenv().notify("Heads Up:", "Only you'll see yourself flashing invisibility!", 5)
+            task.wait(0.2)
+        end
+        getgenv().Invisible_Flash = true
+        while getgenv().Invisible_Flash == true do
+            task.wait(.1)
+            set_invisible(true)
+            task.wait(.2)
+            set_invisible(false)
+            task.wait(0)
+        end
+    else
+        getgenv().Invisible_Flash = false
+    end
+end
+
+function change_phone_wallpaper(Wallpaper_Number)
+    getgenv().Get("set_wallpaper", tonumber(Wallpaper_Number))
+end
+
+function loop_change_wallpaper_phone(Boolean)
+    getgenv().loop_change_phone_wallpaper = Boolean
+
+    if Boolean == true then
+        while getgenv().loop_change_phone_wallpaper == true do
+        wait()
+            change_phone_wallpaper(1)
+            task.wait()
+            change_phone_wallpaper(2)
+            task.wait()
+            change_phone_wallpaper(3)
+            task.wait()
+            change_phone_wallpaper(4)
+            task.wait()
+            change_phone_wallpaper(5)
+            task.wait()
+            change_phone_wallpaper(6)
+            task.wait()
+            change_phone_wallpaper(7)
+            task.wait()
+            change_phone_wallpaper(8)
+            task.wait()
+            change_phone_wallpaper(9)
+        end
+    elseif Boolean == false then
+        Boolean = false
+        getgenv().loop_change_phone_wallpaper = false
+    end
+end
+
+function change_phone_color(New_Color)
+    getgenv().Send("phone_color", New_Color)
+end
+
+function get_tool(Tool_Name)
+    getgenv().Send("get_tool", tostring(Tool_Name))
+end
+
+function remove_tools()
+    getgenv().Send("delete_tool")
+end
+
+function RGB_Phone(Boolean)
+    getgenv().RGB_Rainbow_Phone = Boolean
+
+    local colors = {
+        Color3.fromRGB(255, 255, 255),
+        Color3.fromRGB(128, 128, 128),
+        Color3.fromRGB(0, 0, 0),
+        Color3.fromRGB(0, 0, 255),
+        Color3.fromRGB(0, 255, 0),
+        Color3.fromRGB(0, 255, 255),
+        Color3.fromRGB(255, 165, 0),
+        Color3.fromRGB(139, 69, 19),
+        Color3.fromRGB(255, 255, 0),
+        Color3.fromRGB(50, 205, 50),
+        Color3.fromRGB(255, 0, 0),
+        Color3.fromRGB(255, 155, 172),
+        Color3.fromRGB(128, 0, 128),
+    }
+
+    if Boolean == true then
+        while getgenv().RGB_Rainbow_Phone == true do
+        wait(0)
+            for _, color in ipairs(colors) do
+                if getgenv().RGB_Rainbow_Phone ~= true then return end
+                wait(0)
+                change_phone_color(color)
+            end
+        end
+    elseif Boolean == false then
+        Boolean = false
+        getgenv().RGB_Rainbow_Phone = false
+        wait(0.4)
+        repeat task.wait() until getgenv().RGB_Rainbow_Phone == false
+        if getgenv().RGB_Rainbow_Phone == false then
+            change_phone_color(Color3.fromRGB(255, 255, 255))
+        end
+    end
+end
+
+function set_call_notifications(Boolean)
+    if Boolean == true then
+        getgenv().Send("notification_setting", "PhoneApp", true)
+    elseif Boolean == false then
+        getgenv().Send("notification_setting", "PhoneApp", false)
+    else
+        return 
+    end
+end
+
+function flashlight(Toggle)
+    getgenv().Flashlight_Enabled = Toggle
+
+    if Toggle == true then
+        getgenv().Send("flashlight", true)
+        getgenv().Flashlight_Enabled = true
+    elseif Toggle == false then
+        getgenv().Send("flashlight", false)
+        getgenv().Flashlight_Enabled = false
+    else
+        return
+    end
+end
+
+local Lighting = cloneref and cloneref(game:GetService("Lighting")) or game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui", 0.5)
+getgenv().NightVisionEnabled = false
+
+local function ensureColorCorrection(name, props)
+    local effect = getgenv().Lighting:FindFirstChild(name)
+    if not effect then
+        effect = Instance.new("ColorCorrectionEffect")
+        effect.Name = name
+        effect.Parent = getgenv().Lighting
+    end
+    for prop, value in pairs(props) do
+        effect[prop] = value
+    end
+    return effect
+end
+
+local ccEffects = {
+    NightVisionColorCorrection = ensureColorCorrection("NightVisionColorCorrection", {
+        Enabled = false,
+        Brightness = 0,
+        Contrast = -0.1,
+        Saturation = -1,
+        TintColor = Color3.new(0.6, 1, 0.815686)
+    })
+}
+
+local vignetteGui = getgenv().PlayerGui:FindFirstChild("VignetteEffect")
+if not vignetteGui then
+    vignetteGui = Instance.new("ScreenGui")
+    vignetteGui.Name = "VignetteEffect"
+    vignetteGui.IgnoreGuiInset = true
+    vignetteGui.Enabled = false
+    vignetteGui.ResetOnSpawn = false
+    vignetteGui.Parent = getgenv().PlayerGui
+end
+
+local vignetteImage = vignetteGui:FindFirstChildOfClass("ImageLabel")
+if not vignetteImage then
+    vignetteImage = Instance.new("ImageLabel")
+    vignetteImage.Name = "ImageLabel"
+    vignetteImage.Active = false
+    vignetteImage.BackgroundColor3 = Color3.new(1, 1, 1)
+    vignetteImage.BackgroundTransparency = 1
+    vignetteImage.BorderColor3 = Color3.new(0, 0, 0)
+    vignetteImage.BorderSizePixel = 0
+    vignetteImage.Position = UDim2.new(0, 0, 0, 0)
+    vignetteImage.Size = UDim2.new(1, 0, 1, 0)
+    vignetteImage.Visible = true
+    vignetteImage.Image = "rbxassetid://123500368394738"
+    vignetteImage.ImageColor3 = Color3.new(1, 1, 1)
+    vignetteImage.ImageTransparency = 0
+    vignetteImage.ImageRectOffset = Vector2.new(0, 0)
+    vignetteImage.ImageRectSize = Vector2.new(0, 0)
+    vignetteImage.TileSize = UDim2.new(1, 0, 1, 0)
+    vignetteImage.SliceScale = 1
+    vignetteImage.SliceCenter = Rect.new(0, 0, 0, 0)
+    vignetteImage.ScaleType = Enum.ScaleType.Stretch
+    vignetteImage.Parent = vignetteGui
+end
+
+getgenv().ToggleNightVision = function(state)
+    getgenv().NightVisionEnabled = state
+    for _, effect in pairs(ccEffects) do
+        effect.Enabled = state
+    end
+    vignetteGui.Enabled = state
+end
+
+function night_vision(toggle)
+    if toggle == true then
+        getgenv().ToggleNightVision(true)
+    elseif toggle == false then
+        getgenv().ToggleNightVision(false)
+    else
+        return 
+    end
+end
+
+function Toggle_Phone(Boolean)
+    if Boolean == true then
+        Phone.holding.set(true)
+    elseif Boolean == false then
+        Phone.holding.set(false)
+    else
+        return 
+    end
+end
+
+function server_admin_tp(Player)
+    getgenv().Send("server_admin_teleport_to_player", Player)
+end
+
+function show_notification(Title, Text, Method, Image)
+    if Method == "Normal" and not Image then
+        Phone.show_notification(tostring(Title), tostring(Text))
+    elseif Method == "Warning" then
+        Phone.show_notification(
+            tostring(Title),
+            tostring(Text),
+            nil,
+            "rbxassetid://13828984843"
+        )
+    elseif Method == "Error" then
+        Phone.show_notification(
+            tostring(Title),
+            tostring(Text),
+            nil,
+            "rbxassetid://14930908086"
+        )
+    end
+end
+
+local Workspace = cloneref(game:GetService("Workspace"))
+local vehicles_folder = Workspace:WaitForChild("Vehicles")
+local run_service = cloneref(game:GetService("RunService"))
+
+function anti_report_func()
+    if setfflag then
+        pcall(function()
+            setfflag("AbuseReportScreenshot", "False")
+            setfflag("AbuseReportScreenshotPercentage", "0")
+            setfflag("DFFlagAbuseReportScreenshot", "False")
+            setfflag("AbuseReportScreenshotType", "0")
+            setfflag("AbuseReportDialogScreenshot", "False")
+            setfflag("ScreenshotReportEnabled", "False")
+            setfflag("DFLogScreenshotSender", "False")
+            setfflag("ScreenshotSubmitPercentage", "0")
+            setfflag("EnableBugReporting", "False")
+            setfflag("EnableInternalBugReporting", "False")
+            setfflag("EnableSilentModeForAbuseReport", "True")
+            setfflag("CrashUploadToBacktraceToBacktracePercentage", "0")
+            setfflag("CrashUploadToBacktracePercentage", "0")
+            setfflag("CrashUploadToBacktraceWindows", "False")
+            setfflag("UserReportedCrashUpload", "False")
+            setfflag("EnableTraceLogging", "False")
+            setfflag("DFLogEnableTraceLogging", "False")
+            setfflag("TaskSchedulerEnableLuaGCLog", "False")
+            setfflag("DFLogUploadHttpPerformance", "False")
+            setfflag("UploadMemoryStats", "False")
+            setfflag("UploadImproperShutdownTelemetry", "False")
+        end)
+        wait()
+        print("[Success]:", "Anti Report (__SETUP) has been successfully loaded.")
+    else
+        warn("[Error]:", "Your executor does not support 'setfflag' to run this!")
+    end
+end
+
+if getgenv().loaded_anti_report then
+    warn("Already loaded anti-report utility!")
+else
+    anti_report_func()
+    wait(0.1)
+    getgenv().loaded_anti_report = true
+end
+
+getgenv().rainbow_highlight_mode = getgenv().rainbow_highlight_mode or false
+getgenv().vehicle_ESP_Connection = getgenv().vehicle_ESP_Connection or {}
+getgenv().vehicle_ESP_Active = getgenv().vehicle_ESP_Active or false
+local vehicle_folder = getgenv().Workspace:FindFirstChild("Vehicles") or getgenv().Workspace:WaitForChild("Vehicles", 1) or getgenv().Service_Wrap("Workspace"):WaitForChild("Vehicles", 1)
+
+local default_fill_color = Color3.fromRGB(75, 94, 60)
+local default_outline_color = Color3.fromRGB(255, 255, 255)
+
+local function apply_highlight(vehicle)
+    local highlight = vehicle:FindFirstChild("VehicleESP")
+    if not highlight then
+        highlight = Instance.new("Highlight")
+        highlight.Name = "VehicleESP"
+        highlight.Parent = vehicle
+    end
+    highlight.FillTransparency = 0.4
+    highlight.OutlineTransparency = 0
+    highlight.FillColor = default_fill_color
+    highlight.OutlineColor = default_outline_color
+end
+
+local function clear_all_highlights()
+    for _, vehicle in ipairs(vehicles_folder:GetChildren()) do
+        local hl = vehicle:FindFirstChild("VehicleESP")
+        if hl then
+            hl:Destroy()
+        end
+    end
+end
+
+local function ensure_conn_table()
+    if type(getgenv().vehicle_ESP_Connection) ~= "table" then
+        getgenv().vehicle_ESP_Connection = {}
+    end
+    return getgenv().vehicle_ESP_Connection
+end
+
+local function start_vehicle_esp()
+    local conns = ensure_conn_table()
+
+    if getgenv().vehicle_ESP_Active then return end
+    getgenv().vehicle_ESP_Active = true
+
+    for _, vehicle in ipairs(vehicles_folder:GetChildren()) do
+        if vehicle:IsA("Model") then
+            apply_highlight(vehicle)
+        end
+    end
+
+    if conns.added and typeof(conns.added) == "RBXScriptConnection" then conns.added:Disconnect() end
+    if conns.removed and typeof(conns.removed) == "RBXScriptConnection" then conns.removed:Disconnect() end
+
+    conns.added = vehicles_folder.ChildAdded:Connect(function(child)
+        if child:IsA("Model") then
+            task.wait(0.1)
+            apply_highlight(child)
+        end
+    end)
+
+    conns.removed = vehicles_folder.ChildRemoved:Connect(function(child)
+        local hl = child:FindFirstChild("VehicleESP")
+        if hl then
+            hl:Destroy()
+        end
+    end)
+
+    conns.rainbow_active = true
+    task.spawn(function()
+        while getgenv().vehicle_ESP_Active and conns.rainbow_active do
+            if getgenv().rainbow_highlight_mode then
+                local t = tick()
+                local hue = (t % 5) / 5
+                local rainbow = Color3.fromHSV(hue, 1, 1)
+                for _, vehicle in ipairs(vehicles_folder:GetChildren()) do
+                    local hl = vehicle:FindFirstChild("VehicleESP")
+                    if hl then
+                        hl.FillColor = rainbow
+                    end
+                end
+            end
+            task.wait(0.03)
+        end
+    end)
+end
+
+local function stop_vehicle_esp()
+    local conns = ensure_conn_table()
+    if not getgenv().vehicle_ESP_Active then return end
+
+    if conns.added and typeof(conns.added) == "RBXScriptConnection" then conns.added:Disconnect() end
+    if conns.removed and typeof(conns.removed) == "RBXScriptConnection" then conns.removed:Disconnect() end
+
+    conns.added = nil
+    conns.removed = nil
+    conns.rainbow_active = false
+    getgenv().vehicle_ESP_Active = false
+
+    clear_all_highlights()
+end
+
+function highlight_all_cars(Toggle)
+    if Toggle == true then
+        start_vehicle_esp()
+    elseif Toggle == false then
+        stop_vehicle_esp()
+    end
+end
+
+function toggle_siren_sound(Boolean)
+    local Vehicle = get_vehicle()
+    if not Vehicle then
+        return getgenv().notify("Failure:", "Please spawn a vehicle before using this!", 5)
+    end
+
+    local seat = Vehicle:FindFirstChild("VehicleSeat")
+    if not seat then
+        return getgenv().notify("Failure:", "Vehicle has no VehicleSeat!", 5)
+    end
+
+    local siren = seat:FindFirstChild("Siren")
+    if not siren or not siren:IsA("Sound") then
+        return getgenv().notify("Failure:", "Sirens do not exist on this vehicle!", 5)
+    end
+
+    local Old_Siren_Playing = siren.Playing
+    wait(0.1)
+    if Boolean == true then
+        siren.Playing = false
+        siren.Volume = 0
+    elseif Boolean == false then
+        siren.Volume = 0.5
+        siren.Playing = Old_Siren_Playing or false
+    end
+end
+
+function toggle_all_car_sirens(Boolean)
+    if Boolean == true then
+        for _, v in ipairs(getgenv().Workspace:FindFirstChild("Vehicles"):GetChildren()) do
+            if v:IsA("Model") and v:FindFirstChild("VehicleSeat") then
+                if v:IsA("Sound") and v.Name == "Siren" then
+                    v.Playing = false
+                    v.Volume = 0
+                end
+            end
+        end
+    elseif Boolean == false then
+        for _, v in ipairs(getgenv().Workspace:FindFirstChild("Vehicles"):GetChildren()) do
+            if v:IsA("Model") and v:FindFirstChild("VehicleSeat") then
+                if v:IsA("Sound") and v.Name == "Siren" then
+                    v.Playing = false
+                    v.Volume = 0.5
+                end
+            end
+        end
+    else
+        return 
+    end
+end
+
+function toggle_walk(Boolean)
+    getgenv().walking_control = Boolean
+
+    if Boolean == true then
+        getgenv().Send("walk_option_enabled", true)
+        getgenv().Send("toggle_walk")
+        getgenv().walking_control = true
+    elseif Boolean == false then
+        getgenv().Send("walk_option_enabled", false)
+        getgenv().Send("remove_sprint_multiplier")
+        getgenv().Send("toggle_walk")
+        getgenv().walking_control = false
+    else
+        return 
+    end
+end
+
+function create_kill_part()
+    if getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)") then return end
+    task.wait(0.1)
+    local Kill_Model_Script = Instance.new("Model")
+    Kill_Model_Script.Name = "Kill_Model_Script(KEEP)"
+    Kill_Model_Script.Parent = getgenv().Workspace
+    task.wait(0.1)
+    local Kill_Part = Instance.new("Part")
+    Kill_Part.Name = "SCRIPT_KILLPART_VOID"
+    Kill_Part.Anchored = true
+    Kill_Part.CanCollide = false
+    Kill_Part.Size = Vector3.new(10, 10, 10)
+    Kill_Part.CFrame = CFrame.new(0, -470, 0)
+    Kill_Part.Parent = Kill_Model_Script
+end
+
+function create_void_part()
+    if getgenv().Workspace:FindFirstChild("Void_Model_Script(KEEP)") then return end
+    task.wait(0.1)
+    local Kill_Model_Script = Instance.new("Model")
+    Kill_Model_Script.Name = "Void_Model_Script(KEEP)"
+    Kill_Model_Script.Parent = getgenv().Workspace
+    task.wait(0.1)
+    local Kill_Part = Instance.new("Part")
+    Kill_Part.Name = "SCRIPT_VOIDPART_VOID"
+    Kill_Part.Anchored = true
+    Kill_Part.CanCollide = false
+    Kill_Part.Size = Vector3.new(10, 10, 10)
+    Kill_Part.CFrame = CFrame.new(9e9, 9e9, 9e9)
+    Kill_Part.Parent = Kill_Model_Script
+end
+
+if not getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)") then
+    create_kill_part()
+end
+if not getgenv().Workspace:FindFirstChild("Void_Model_Script(KEEP)") then
+    create_void_part()
+end
+
+function vehicle_kill_player(TargetPlayer)
+    if not TargetPlayer or not TargetPlayer.Character then return end
+    local targetChar = TargetPlayer.Character
+    local targetHRP = targetChar:FindFirstChild("HumanoidRootPart")
+    if not targetHRP then return end
+
+    local Old_CF = getgenv().Character:FindFirstChild("HumanoidRootPart").CFrame
+
+    local voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)")
+    if not voidPart then create_kill_part() voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)") end
+    local voidCF = voidPart:FindFirstChild("SCRIPT_KILLPART_VOID") and voidPart:FindFirstChild("SCRIPT_KILLPART_VOID").CFrame
+    if not voidCF then return end
+
+    local MyPlayer = getgenv().LocalPlayer
+    local MyChar = getgenv().Character or MyPlayer.Character
+    local MyHumanoid = getgenv().Humanoid or MyChar:FindFirstChildWhichIsA("Humanoid")
+    local MyBus = nil
+
+    for _, v in ipairs(getgenv().Workspace.Vehicles:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == MyPlayer then
+            if v:FindFirstChild("VehicleSeat") then
+                MyBus = v
+                break
+            end
+        end
+    end
+
+    if not MyBus then return warn("No owned SchoolBus found") end
+    local seat = MyBus:FindFirstChild("VehicleSeat")
+    if seat and MyHumanoid then
+        MyChar:PivotTo(seat.CFrame)
+        task.wait(0.2)
+        seat:Sit(MyHumanoid)
+    end
+
+    local maxTries = 100
+    for i = 1, maxTries do
+        local targetHumanoid = targetChar:FindFirstChildOfClass("Humanoid")
+        local isSitting = targetHumanoid and targetHumanoid.Sit
+        if isSitting then break end
+
+        MyBus:PivotTo(targetHRP.CFrame + Vector3.new(0, 0.3, 0))
+        task.wait(0.2)
+    end
+    wait(0.1)
+    MyBus:PivotTo(voidCF)
+    wait(0.4)
+    local myHRP = getgenv().Character:FindFirstChild("HumanoidRootPart")
+    if getgenv().Humanoid.Sit then
+        getgenv().Humanoid:ChangeState(3)
+        wait(0.1)
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+    if myHRP then
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+end
+
+function vehicle_bring_player(TargetPlayer)
+    if not TargetPlayer or not TargetPlayer.Character then return end
+    local targetChar = TargetPlayer.Character
+    local targetHRP = targetChar:FindFirstChild("HumanoidRootPart")
+    if not targetHRP then return end
+
+    local Old_CF = getgenv().Character:FindFirstChild("HumanoidRootPart").CFrame
+
+    local voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)")
+    if not voidPart then create_kill_part() voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)") end
+    local voidCF = voidPart:FindFirstChild("SCRIPT_KILLPART_VOID") and voidPart:FindFirstChild("SCRIPT_KILLPART_VOID").CFrame
+    if not voidCF then return end
+
+    local MyPlayer = getgenv().LocalPlayer
+    local MyChar = getgenv().Character or MyPlayer.Character
+    local MyHumanoid = getgenv().Humanoid or MyChar:FindFirstChildWhichIsA("Humanoid")
+    local MyBus = nil
+
+    for _, v in ipairs(getgenv().Workspace.Vehicles:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == MyPlayer then
+            if v:FindFirstChild("VehicleSeat") then
+                MyBus = v
+                break
+            end
+        end
+    end
+
+    if not MyBus then return warn("No owned SchoolBus found") end
+    local seat = MyBus:FindFirstChild("VehicleSeat")
+    if seat and MyHumanoid then
+        MyChar:PivotTo(seat.CFrame)
+        task.wait(0.2)
+        seat:Sit(MyHumanoid)
+    end
+
+    local maxTries = 100
+    for i = 1, maxTries do
+        local targetHumanoid = targetChar:FindFirstChildOfClass("Humanoid")
+        local isSitting = targetHumanoid and targetHumanoid.Sit
+        if isSitting then break end
+
+        MyBus:PivotTo(targetHRP.CFrame + Vector3.new(0, 0.3, 0))
+        task.wait(0.2)
+    end
+    wait(0.1)
+    MyBus:PivotTo(Old_CF)
+    wait(0.4)
+    local myHRP = getgenv().Character:FindFirstChild("HumanoidRootPart")
+    if getgenv().Humanoid.Sit then
+        getgenv().Humanoid:ChangeState(3)
+        wait(0.1)
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+    if myHRP then
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+end
+
+local running_destroy_vehicles = false
+
+function destroy_all_vehicles()
+    if running_destroy_vehicles then return getgenv().notify("Failure:", "Destroy All Vehicles is already running!", 5) end
+    running_destroy_vehicles = true
+
+    local LocalPlayer = getgenv().LocalPlayer
+    local Character = getgenv().Character
+    local Humanoid = getgenv().Humanoid
+    local HRP = getgenv().HumanoidRootPart
+
+    if not Character or not Humanoid or not HRP then
+        running_destroy_vehicles = false
+        return getgenv().notify("Failure:", "Missing Character, Humanoid, or HumanoidRootPart", 5)
+    end
+
+    local voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)")
+    if not voidPart then
+        create_kill_part()
+        voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)")
+    end
+
+    local voidCF = voidPart:FindFirstChild("SCRIPT_KILLPART_VOID") and voidPart:FindFirstChild("SCRIPT_KILLPART_VOID").CFrame
+    if not voidCF then
+        running_destroy_vehicles = false
+        return getgenv().notify("Failure:", "Kill part missing", 5)
+    end
+
+    local vehicles = getgenv().Workspace:FindFirstChild("Vehicles")
+    if not vehicles then
+        running_destroy_vehicles = false
+        return getgenv().notify("Failure:", "Vehicles folder not found", 5)
+    end
+
+    local valid_vehicles = {}
+
+    for _, vehicle in ipairs(vehicles:GetChildren()) do
+        if vehicle:IsA("Model") then
+            local owner = vehicle:FindFirstChild("owner")
+            if owner and owner:IsA("ObjectValue") and owner.Value then
+                local isLocked = vehicle:GetAttribute("locked")
+                if isLocked ~= true then
+                    local seat = vehicle:FindFirstChildWhichIsA("VehicleSeat")
+                    if seat and not seat.Occupant then
+                        table.insert(valid_vehicles, {model = vehicle, seat = seat})
+                    end
+                end
+            end
+        end
+    end
+
+    if #valid_vehicles == 0 then
+        running_destroy_vehicles = false
+        return getgenv().notify("Failure:", "No valid vehicles found to destroy.", 5)
+    end
+
+    local oldCF = HRP.CFrame
+
+    for _, entry in ipairs(valid_vehicles) do
+        local vehicle = entry.model
+        local seat = entry.seat
+
+        Character:PivotTo(seat.CFrame)
+        task.wait(0.2)
+        seat:Sit(Humanoid)
+        task.wait(0.4)
+        vehicle:PivotTo(voidCF)
+        task.wait(0.5)
+    end
+
+    wait(0.1)
+    Humanoid:ChangeState(3)
+    task.wait(0.1)
+    HRP.CFrame = oldCF
+    wait()
+    running_destroy_vehicles = false
+end
+
+function bring_player_to_player(TargetPlayer, DestinationPlayer)
+    if not TargetPlayer or not TargetPlayer.Character then return end
+    if not DestinationPlayer or not DestinationPlayer.Character then return end
+
+    local targetChar = TargetPlayer.Character
+    local targetHRP = targetChar:FindFirstChild("HumanoidRootPart")
+    local destinationHRP = DestinationPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not targetHRP or not destinationHRP then return end
+
+    local Old_CF = getgenv().Character:FindFirstChild("HumanoidRootPart").CFrame
+
+    local voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)")
+    if not voidPart then create_kill_part() voidPart = getgenv().Workspace:FindFirstChild("Kill_Model_Script(KEEP)") end
+    local voidCF = voidPart:FindFirstChild("SCRIPT_KILLPART_VOID") and voidPart:FindFirstChild("SCRIPT_KILLPART_VOID").CFrame
+    if not voidCF then return end
+
+    local MyPlayer = game.Players.LocalPlayer
+    local MyChar = getgenv().Character or MyPlayer.Character
+    local MyHumanoid = getgenv().Humanoid or MyChar:FindFirstChildWhichIsA("Humanoid")
+    local MyBus = nil
+
+    for _, v in ipairs(getgenv().Workspace.Vehicles:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == MyPlayer then
+            if v:FindFirstChild("VehicleSeat") then
+                MyBus = v
+                break
+            end
+        end
+    end
+    wait(0.1)
+    if not MyBus then
+    spawn_any_vehicle("SchoolBus")
+    wait(0.5)
+        for _, v in ipairs(getgenv().Workspace.Vehicles:GetChildren()) do
+            if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == MyPlayer then
+                if v:FindFirstChild("VehicleSeat") then
+                    MyBus = v
+                    break
+                end
+            end
+        end
+    end
+    local seat = MyBus:FindFirstChild("VehicleSeat")
+    if seat and MyHumanoid then
+        MyChar:PivotTo(seat.CFrame)
+        task.wait(0.2)
+        seat:Sit(MyHumanoid)
+    end
+
+    local maxTries = 100
+    for i = 1, maxTries do
+        local targetHumanoid = targetChar:FindFirstChildOfClass("Humanoid")
+        local isSitting = targetHumanoid and targetHumanoid.Sit
+        if isSitting then break end
+
+        MyBus:PivotTo(targetHRP.CFrame + Vector3.new(0, 0.3, 0))
+        task.wait(0.2)
+    end
+    wait(0.3)
+    MyBus:PivotTo(destinationHRP.CFrame + Vector3.new(0, 0.5, 0))
+    wait(0.5)
+    spawn_any_vehicle("SchoolBus")
+    wait(0.4)
+
+    local myHRP = getgenv().Character:FindFirstChild("HumanoidRootPart")
+    if getgenv().Humanoid.Sit then
+        getgenv().Humanoid:ChangeState(3)
+        wait(0.2)
+        myHRP.CFrame = Old_CF
+        wait(0.4)
+        spawn_any_vehicle("Chiron")
+    end
+    if myHRP then
+        myHRP.CFrame = Old_CF
+        wait(0.4)
+        spawn_any_vehicle("Chiron")
+    end
+end
+
+function vehicle_skydive_player(TargetPlayer)
+    if not TargetPlayer or not TargetPlayer.Character then return end
+    local targetChar = TargetPlayer.Character
+    local targetHRP = targetChar:FindFirstChild("HumanoidRootPart")
+    if not targetHRP then return end
+
+    local Old_CF = getgenv().Character:FindFirstChild("HumanoidRootPart").CFrame
+
+    local skydive_pos = Vector3.new(-250.02537536621094, 4000.80411911010742, 194.1149139404297)
+    local skydive_cf = CFrame.new(skydive_pos)
+
+    local MyPlayer = game.Players.LocalPlayer
+    local MyChar = getgenv().Character or MyPlayer.Character
+    local MyHumanoid = getgenv().Humanoid or MyChar:FindFirstChildWhichIsA("Humanoid")
+    local MyBus = nil
+
+    for _, v in ipairs(getgenv().Workspace.Vehicles:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == MyPlayer then
+            if v:FindFirstChild("VehicleSeat") then
+                MyBus = v
+                break
+            end
+        end
+    end
+
+    if not MyBus then return warn("No owned SchoolBus found") end
+    local seat = MyBus:FindFirstChild("VehicleSeat")
+    if seat and MyHumanoid then
+        MyChar:PivotTo(seat.CFrame)
+        task.wait(0.2)
+        seat:Sit(MyHumanoid)
+    end
+
+    local maxTries = 100
+    for i = 1, maxTries do
+        local targetHumanoid = targetChar:FindFirstChildOfClass("Humanoid")
+        local isSitting = targetHumanoid and targetHumanoid.Sit
+        if isSitting then break end
+
+        MyBus:PivotTo(targetHRP.CFrame + Vector3.new(0, 0.3, 0))
+        task.wait(0.2)
+    end
+
+    wait(0.1)
+    MyBus:PivotTo(skydive_cf)
+    wait(0.4)
+
+    local myHRP = getgenv().Character:FindFirstChild("HumanoidRootPart")
+    if getgenv().Humanoid.Sit then
+        getgenv().Humanoid:ChangeState(3)
+        wait(0.1)
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+
+    if myHRP then
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+end
+
+if getgenv().FireParticlesAdded then
+   getgenv().notify("Skipping:", "Connection has already been loaded here.", 5)
+else
+   local folder = getgenv().ReplicatedFirst:WaitForChild("FireTemporaryReparentFolder")
+   getgenv().FireParticlesAdded = folder.ChildAdded:Connect(function(particle)
+      particle:Destroy()
+   end)
+end
+wait(0.2)
+getgenv().SpamFire = false
+getgenv().SpamFireLoop = nil
+getgenv().DestroyFireConnection = nil
+getgenv().HideFireConnection = nil
+task.wait(0.1)
+getgenv().CompletelyHideFlamesComingIn = function(toggle)
+    if toggle == true then
+        if getgenv().DestroyFireConnection then
+            getgenv().DestroyFireConnection:Disconnect()
+            getgenv().DestroyFireConnection = nil
+        end
+        task.wait()
+        local function disableFire()
+            for i, v in ipairs(workspace:GetChildren()) do
+                if v:IsA("Model") and v.Name == "Fire" then
+                    local FireModel = v
+
+                    if FireModel:FindFirstChild("Fire") then
+                        local FirePart = FireModel:FindFirstChildOfClass("Part")
+
+                        if FirePart:FindFirstChildOfClass("ParticleEmitter") then
+                            local FireParticles = FirePart:FindFirstChildOfClass("ParticleEmitter")
+                            local Sound = FirePart:FindFirstChildOfClass("Sound")
+
+                            FireParticles.Parent = getgenv().ReplicatedFirst:FindFirstChild("FireTemporaryReparentFolder")
+                            Sound.Parent = getgenv().ReplicatedFirst:FindFirstChild("FireTemporaryReparentFolder")
+                        end
+                    end
+                end
+            end
+        end
+
+        disableFire()
+
+        getgenv().DestroyFireConnection = getgenv().Workspace.ChildAdded:Connect(function()
+            disableFire()
+        end)
+    elseif toggle == false then
+        if getgenv().DestroyFireConnection then
+            getgenv().DestroyFireConnection:Disconnect()
+            getgenv().DestroyFireConnection = nil
+        end
+        getgenv().SpamFire = false
+    end
+end
+
+getgenv().spamming_flames = function(toggle)
+    if toggle == true then
+        if getgenv().SpamFire then
+            return getgenv().notify and getgenv().notify("Failure:", "Flame spam is already enabled!", 5)
+        end
+
+        getgenv().CompletelyHideFlamesComingIn(true)
+        task.wait(0.2)
+        getgenv().SpamFire = true
+
+        if not getgenv().SpamFireLoop then
+            getgenv().SpamFireLoop = task.spawn(function()
+                while getgenv().SpamFire do
+                    task.wait(.2)
+                    pcall(function()
+                        getgenv().Send("request_fire")
+                    end)
+                end
+
+                getgenv().SpamFireLoop = nil
+            end)
+        end
+    elseif toggle == false then
+        getgenv().SpamFire = false
+        getgenv().CompletelyHideFlamesComingIn(false)
+    end
+end
+
+local Aliases = {
+   ["orange justice"] = "orangejustice",
+   ["orange_justice"] = "orangejustice",
+   ["orangej"] = "orangejustice",
+   ["default dance"] = "default",
+   ["defaultdance"] = "default",
+   ["kotonai"] = "koto",
+   ["pop"] = "popular",
+   ["glitch"] = "glitching",
+   ["buggingout"] = "glitching",
+   ["glitchingout"] = "glitching",
+   ["glitched"] = "glitching",
+   ["vibrating"] = "glitching",
+   ["shaking"] = "glitching",
+   ["aurafarming"] = "aura",
+   ["aurafloating"] = "aura",
+   ["aurafloat"] = "aura",
+   ["aurafarm"] = "aura",
+   ["billyb"] = "billybounce",
+   ["billybouncing"] = "billybounce",
+   ["bbounce"] = "billybounce",
+   ["michaelmyer"] = "michaelmyers",
+   ["michaelbounce"] = "michaelmyers",
+   ["nysturdy"] = "sturdy",
+   ["newyorksturdy"] = "sturdy",
+   ["jiggy"] = "louisiana_jigg",
+   ["takel"] = "takethel",
+   ["takeanl"] = "takethel",
+   ["ldance"] = "takethel",
+   ["elecshuffle"] = "electroshuffle",
+   ["eshuffle"] = "electroshuffle"
+}
+
+function do_emote(input)
+    local Humanoid = getgenv().Humanoid
+    if not Humanoid then return end
+
+    local key = input:lower():gsub("%s+", "")
+    if Aliases[key] then key = Aliases[key] end
+
+    local emoteList = Emotes[key]
+    if emoteList then
+        getgenv().Is_Currently_Emoting = true
+        local choice = emoteList[math.random(1, #emoteList)]
+        local ok, track = Humanoid:PlayEmoteAndGetAnimTrackById(choice)
+
+        local animate = getgenv().Character:FindFirstChild("Animate")
+        if animate then
+            animate.Disabled = true
+        end
+
+        if ok and track then
+            task.spawn(function()
+                track.Stopped:Wait()
+                if animate and animate.Parent then
+                animate.Disabled = false
+                end
+                getgenv().Is_Currently_Emoting = false
+            end)
+        else
+            if animate and animate.Parent then
+                animate.Disabled = false
+            end
+            getgenv().Is_Currently_Emoting = false
+        end
+    end
+end
+
+function disable_emoting()
+    local Humanoid = getgenv().Humanoid
+    if not Humanoid then return end
+
+    Humanoid.WalkSpeed = 0
+    task.wait(1)
+
+    pcall(function()
+        for _, v in ipairs(Humanoid:GetPlayingAnimationTracks()) do
+            v:Stop()
+        end
+    end)
+
+    task.wait(0.2)
+
+    local animate = getgenv().Character:FindFirstChild("Animate")
+    if animate then
+        animate.Disabled = false
+    end
+
+    task.wait(0.4)
+    Humanoid.WalkSpeed = 16
+    getgenv().Is_Currently_Emoting = false
+end
+
+function vehicle_void_player(TargetPlayer)
+    if not TargetPlayer or not TargetPlayer.Character then return end
+    local targetChar = TargetPlayer.Character
+    local targetHRP = targetChar:FindFirstChild("HumanoidRootPart")
+    if not targetHRP then return end
+
+    local Old_CF = getgenv().Character:FindFirstChild("HumanoidRootPart").CFrame
+
+    local voidPart = getgenv().Workspace:FindFirstChild("Void_Model_Script(KEEP)")
+    if not voidPart then create_kill_part() voidPart = getgenv().Workspace:FindFirstChild("Void_Model_Script(KEEP)") end
+    local voidCF = voidPart:FindFirstChild("SCRIPT_VOIDPART_VOID") and voidPart:FindFirstChild("SCRIPT_VOIDPART_VOID").CFrame
+    if not voidCF then return end
+
+    local MyPlayer = getgenv().LocalPlayer
+    local MyChar = getgenv().Character or MyPlayer.Character
+    local MyHumanoid = getgenv().Humanoid or MyChar:FindFirstChildWhichIsA("Humanoid")
+    local MyBus = nil
+
+    for _, v in ipairs(getgenv().Workspace.Vehicles:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == MyPlayer then
+            if v:FindFirstChild("VehicleSeat") then
+                MyBus = v
+                break
+            end
+        end
+    end
+
+    if not MyBus then return warn("No owned SchoolBus found") end
+    local seat = MyBus:FindFirstChild("VehicleSeat")
+    if seat and MyHumanoid then
+        MyChar:PivotTo(seat.CFrame)
+        task.wait(0.2)
+        seat:Sit(MyHumanoid)
+    end
+
+    local maxTries = 100
+    for i = 1, maxTries do
+        local targetHumanoid = targetChar:FindFirstChildOfClass("Humanoid")
+        local isSitting = targetHumanoid and targetHumanoid.Sit
+        if isSitting then break end
+
+        MyBus:PivotTo(targetHRP.CFrame + Vector3.new(0, 0.3, 0))
+        task.wait(0.2)
+    end
+    wait(0.1)
+    MyBus:PivotTo(voidCF)
+    wait(0.4)
+    local myHRP = getgenv().Character:FindFirstChild("HumanoidRootPart")
+    if getgenv().Humanoid.Sit then
+        getgenv().Humanoid:ChangeState(3)
+        wait(0.1)
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+    if myHRP then
+        myHRP.CFrame = Old_CF
+        wait(0.5)
+        spawn_any_vehicle("Chiron")
+    end
+end
+
+local Owners = {
+    ["L0CKED_1N1"] = true,
+    ["CHEATING_B0SS"] = true,
+}
+getgenv().ShowTitle = getgenv().ShowTitle or true
+local TITLE_TEXT = "🔥 Flames Hub | Owner 🔥"
+local TITLE_COLOR = Color3.fromRGB(196, 40, 28)
+local NOTE_TEXT = "Talk to me if you ever need support with the script 👍."
+local NOTE_COLOR = Color3.fromRGB(255, 255, 255)
+
+local function createBillboard_Support(player)
+    if player == LocalPlayer then return end
+    if not Owners[player.Name] then return end
+
+    local character = player.Character or player.CharacterAdded:Wait()
+    local head = character:WaitForChild("Head", 1)
+    if not head then return warn("Could not find Head for: " .. tostring(player.Name)) end
+
+    if head:FindFirstChild("CustomTitle") then
+        head.CustomTitle:Destroy()
+    end
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "CustomTitle"
+    billboard.Adornee = head
+    billboard.Size = UDim2.new(0, 300, 0, 110)
+    billboard.StudsOffset = Vector3.new(0, 6, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = head
+
+    local noteBox = Instance.new("Frame")
+    noteBox.Size = UDim2.new(1, 0, 0.4, 0)
+    noteBox.Position = UDim2.new(0, 0, 0, 0)
+    noteBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    noteBox.BackgroundTransparency = 0.3
+    noteBox.Parent = billboard
+
+    local noteCorner = Instance.new("UICorner")
+    noteCorner.CornerRadius = UDim.new(0, 8)
+    noteCorner.Parent = noteBox
+
+    local note = Instance.new("TextLabel")
+    note.Size = UDim2.new(1, -10, 1, -4)
+    note.Position = UDim2.new(0, 5, 0, 2)
+    note.BackgroundTransparency = 1
+    note.Text = NOTE_TEXT
+    note.TextColor3 = NOTE_COLOR
+    note.Font = Enum.Font.GothamSemibold
+    note.TextScaled = true
+    note.TextWrapped = true
+    note.Parent = noteBox
+
+    local titleBox = Instance.new("Frame")
+    titleBox.Size = UDim2.new(1, 0, 0.6, 0)
+    titleBox.Position = UDim2.new(0, 0, 0.4, 0)
+    titleBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    titleBox.BackgroundTransparency = 0.2
+    titleBox.Parent = billboard
+
+    local titleCorner = Instance.new("UICorner")
+    titleCorner.CornerRadius = UDim.new(0, 10)
+    titleCorner.Parent = titleBox
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -10, 1, -4)
+    title.Position = UDim2.new(0, 5, 0, 2)
+    title.BackgroundTransparency = 1
+    title.Text = TITLE_TEXT
+    title.TextColor3 = TITLE_COLOR
+    title.Font = Enum.Font.GothamBold
+    title.TextScaled = true
+    title.TextWrapped = true
+    title.Parent = titleBox
+    title.Name = "ToggleTitle"
+
+    billboard.Enabled = true
+    title.Visible = getgenv().ShowTitle
+end
+
+local function refreshTitles()
+    for _, player in ipairs(Players:GetPlayers()) do
+        createBillboard_Support(player)
+    end
+end
+
+refreshTitles()
+
+Players.PlayerAdded:Connect(function(p)
+    p.CharacterAdded:Connect(function()
+        p.CharacterAdded:Wait()
+        createBillboard_Support(p)
+    end)
+end)
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "TitleToggleUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+if gethui then ScreenGui.Parent = gethui() else ScreenGui.Parent = game.CoreGui end
+
+local Button = Instance.new("TextButton")
+Button.Size = UDim2.new(0, 140, 0, 40)
+Button.Position = UDim2.new(1, -150, 1, -50)
+Button.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button.Font = Enum.Font.GothamBold
+Button.TextSize = 16
+Button.TextScaled = true
+Button.Text = "Hide Owner Title"
+Button.Parent = ScreenGui
+Button.AutoButtonColor = true
+if Button.Visible then
+    Button.Visible = false
+end
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = Button
+
+Button.MouseButton1Click:Connect(function()
+    getgenv().ShowTitle = not getgenv().ShowTitle
+    Button.Text = getgenv().ShowTitle and "Hide Owner Title" or "Show Owner Title"
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        local char = player.Character
+        if char and char:FindFirstChild("Head") then
+            local gui = char.Head:FindFirstChild("CustomTitle")
+            if gui then
+                local toggleTitle = gui:FindFirstChild("ToggleTitle")
+                if toggleTitle then
+                toggleTitle.Visible = getgenv().ShowTitle
+                end
+            end
+        end
+    end
+end)
+
+function free_emotes()
+    getgenv().Game:HttpGet("https://raw.githubusercontent.com/LmaoItsCrazyBro/qweytguqwebuqt/refs/heads/main/marked_esp_system_ai")()
+end
+
+getgenv().void_loop_enabled = false
+wait()
+function start_void_loop(TargetPlayer)
+    if getgenv().VoidLoopRunning then return end
+    getgenv().VoidLoopRunning = true
+
+    task.spawn(function()
+        while getgenv().void_loop_enabled == true do
+            repeat task.wait(0.2) until TargetPlayer and TargetPlayer.Character and TargetPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+            local Old_CF = getgenv().Character:FindFirstChild("HumanoidRootPart").CFrame
+
+            local voidPart = getgenv().Workspace:FindFirstChild("Void_Model_Script(KEEP)")
+            if not voidPart then create_kill_part() voidPart = getgenv().Workspace:FindFirstChild("Void_Model_Script(KEEP)") end
+            local voidCF = voidPart:FindFirstChild("SCRIPT_VOIDPART_VOID") and voidPart:FindFirstChild("SCRIPT_VOIDPART_VOID").CFrame
+            if not voidCF then return warn("Void CF missing") end
+
+            local MyPlayer = game.Players.LocalPlayer
+            local MyChar = getgenv().Character or MyPlayer.Character
+            local MyHumanoid = getgenv().Humanoid or MyChar:FindFirstChildWhichIsA("Humanoid")
+            local MyBus = nil
+
+            for _, v in ipairs(getgenv().Workspace.Vehicles:GetChildren()) do
+                if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == MyPlayer then
+                    if v:FindFirstChild("VehicleSeat") then
+                        MyBus = v
+                        break
+                    end
+                end
+            end
+
+            if not MyBus then
+                spawn_any_vehicle("SchoolBus")
+                task.wait(1)
+                continue
+            end
+
+            local seat = MyBus:FindFirstChild("VehicleSeat")
+            if seat and MyHumanoid then
+                MyChar:PivotTo(seat.CFrame)
+                task.wait(0.2)
+                seat:Sit(MyHumanoid)
+            end
+
+            local maxTries = 100
+            for i = 1, maxTries do
+                local targetHumanoid = TargetPlayer.Character and TargetPlayer.Character:FindFirstChildOfClass("Humanoid")
+                if targetHumanoid and targetHumanoid.Sit then break end
+
+                local targetHRP = TargetPlayer.Character:FindFirstChild("HumanoidRootPart")
+                if not targetHRP then break end
+                MyBus:PivotTo(targetHRP.CFrame + Vector3.new(0, 0.3, 0))
+                task.wait(0.2)
+            end
+
+            task.wait(0.1)
+            MyBus:PivotTo(voidCF)
+
+            task.wait(0.4)
+            local myHRP = getgenv().Character:FindFirstChild("HumanoidRootPart")
+            if getgenv().Humanoid and getgenv().Humanoid.Sit then
+                getgenv().Humanoid:ChangeState(3)
+                task.wait(0.1)
+                myHRP.CFrame = Old_CF
+                task.wait(0.5)
+                spawn_any_vehicle("Chiron")
+            elseif myHRP then
+                myHRP.CFrame = Old_CF
+                task.wait(0.5)
+                spawn_any_vehicle("Chiron")
+            end
+
+            repeat task.wait(0.5)
+            until not (TargetPlayer and TargetPlayer.Character and TargetPlayer.Character:FindFirstChild("Humanoid") and TargetPlayer.Character.Humanoid.Health > 0)
+        end
+
+        getgenv().VoidLoopRunning = false
+    end)
+end
+
+function RGB_Vehicle(Boolean)
+   getgenv().Rainbow_Vehicle = Boolean
+
+    local colors = {
+        Color3.fromRGB(255, 255, 255),
+        Color3.fromRGB(128, 128, 128),
+        Color3.fromRGB(0, 0, 0),
+        Color3.fromRGB(0, 0, 255),
+        Color3.fromRGB(0, 255, 0),
+        Color3.fromRGB(0, 255, 255),
+        Color3.fromRGB(255, 165, 0),
+        Color3.fromRGB(139, 69, 19),
+        Color3.fromRGB(255, 255, 0),
+        Color3.fromRGB(50, 205, 50),
+        Color3.fromRGB(255, 0, 0),
+        Color3.fromRGB(255, 155, 172),
+        Color3.fromRGB(128, 0, 128),
+    }
+
+    if Boolean == true then
+        while getgenv().Rainbow_Vehicle == true do
+            wait(0)
+            for _, color in ipairs(colors) do
+                wait(0)
+                if getgenv().Rainbow_Vehicle ~= true then return end
+                change_vehicle_color(color, get_vehicle())
+            end
+        end
+    elseif Boolean == false then
+        getgenv().Rainbow_Vehicle = false
+        Boolean = false
+    end
+end
+
+wait(0.5)
+function change_lifesnap_title(text, color)
+    local LifeSnap_Title = getgenv().PlayerGui:FindFirstChild("Phone"):FindFirstChild("LifeSnap"):FindFirstChild("MasterFrame").Holder.Snapblox.TitleGreyFrame.Frame.Title
+    if not LifeSnap_Title then
+        text = ""
+        return warn("function change_lifesnap_title [ERROR]:", "LifeSnap_Title does not exist!")
+    end
+
+    LifeSnap_Title.Text = tostring(text)
+    LifeSnap_Title.TextColor3 = color
+end
+
+if getgenv().PlayerGui:FindFirstChild("Phone"):FindFirstChild("LifeSnap") then
+    change_lifesnap_title("-FlamesHub On TOP!-", Color3.fromRGB(50, 205, 0))
+else
+    warn("LifeSnap doesn't exist in Phone!")
+end
+wait(0.1)
+getgenv().Humanoid.JumpHeight = 7
+wait(0.1)
+getgenv().spawn_vehicle = Tab4:CreateDropdown({
+Name = "Spawn Vehicle (FE)",
+Options = {"SWAT Van", "Magic Carpet", "EClass", "TowTruck", "Bicycle", "Fiat500", "Cayenne", "Jetski", "LuggageScooter", "MiniCooper", "GarbageTruck", "EScooter", "Monster Truck", "Yacht", "Stingray", "FireTruck", "VespaPizza", "VespaPolice", "F150", "Police SUV", "Chiron", "Humvee", "Wrangler", "Box Van", "Ambulance", "Urus", "Tesla", "Cybertruck", "RollsRoyce", "GClass", "SVJ", "MX5", "SF90", "Charger SRT", "Evoque", "IceCream Truck", "Vespa", "ATV", "Limo", "Tank", "Smart Car", "Beauford", "SchoolBus", "Sprinter", "GolfKart", "TrackHawk", "Helicopter", "SnowPlow", "Camper Van"},
+CurrentOption = "",
+MultipleOptions = false,
+Flag = "vehicle_slot_select",
+Callback = function(vehicle_selected)
+    local vehicle = typeof(vehicle_selected) == "table" and vehicle_selected[1] or vehicle_selected
+
+    spawn_any_vehicle(vehicle)
+end,})
+
+getgenv().Rainbow_Vehicle_Toggle = Tab4:CreateToggle({
+Name = "Rainbow Vehicle (FE)",
+CurrentValue = false,
+Flag = "RainbowCarToggle",
+Callback = function(is_car_rainbow)
+    if is_car_rainbow then
+        RGB_Vehicle(true)
+    else
+        RGB_Vehicle(false)
+    end
+end,})
+
+local Feedback_Types = {
+    "Idea 💡",
+    "Bug 🐞",
+    "Lag ⌛",
+    "Complaint 😡"
+}
+local Feedback_Msg = "Fix your game bro."
+local Predefined_Feedback_Messages = {
+    "This game needs more content!",
+    "Please fix the lag issues.",
+    "Found a bug, characters clip through walls.",
+    "Add more vehicles, it would be fun.",
+    "Game is good but needs better balancing.",
+    "Why is the map so empty?",
+    "Your anti-cheat is broken, please fix it.",
+    "This update ruined the game.",
+    "Add trading features please.",
+    "Leaderboard is not updating properly.",
+    "Animations are glitchy sometimes.",
+    "More customization options would be nice.",
+    "Daily rewards are not working correctly.",
+    "Gamepasses feel too overpriced.",
+    "Teleport system sometimes fails.",
+    "Some tools do not work as intended.",
+    "Camera controls are too clunky.",
+    "Please add more music choices.",
+    "Map takes too long to load.",
+    "Server crashes too often.",
+    "Hitboxes are very inconsistent.",
+    "Add a tutorial for new players.",
+    "Fix the mobile controls.",
+    "Leaderboard UI overlaps with chat.",
+    "Certain areas cause FPS drops.",
+    "Shop prices need rebalancing.",
+    "Lighting makes it too dark at night.",
+    "Add achievements to make it fun.",
+}
+wait(0.1)
+getgenv().FeedbackCustomMessage = Tab3:CreateInput({
+Name = "Set Custom Feedback Message",
+CurrentValue = "Message Here",
+PlaceholderText = "Message Here",
+RemoveTextAfterFocusLost = true,
+Flag = "CustomFeedbackMessageSetter",
+Callback = function(feedback_message_to_spam)
+    Feedback_Msg = feedback_message_to_spam or "Fix your game bro."
+end,})
+
+getgenv().FeedbackSpam_Message_FE = Tab3:CreateToggle({
+Name = "Spam Send Feedback (FE, Custom Msg)",
+CurrentValue = false,
+Flag = "FeedbackSpamCustom",
+Callback = function(spam_send_feedback)
+    if spam_send_feedback then
+        getgenv().Feedback_Spam_Custom = true
+        while getgenv().Feedback_Spam_Custom == true do
+            task.wait(0)
+            for _, feedback_type in pairs(Feedback_Types) do
+                task.wait(.1)
+                getgenv().Send("feedback", tostring(Feedback_Msg), feedback_type, "pc")
+            end
+        end
+    else
+        getgenv().Feedback_Spam_Custom = false
+    end
+end,})
+
+getgenv().FeedbackSpam_Predefined_FE = Tab3:CreateToggle({
+Name = "Spam Send Feedback (FE, Pre-Set Msgs)",
+CurrentValue = false,
+Flag = "FeedbackSpamPredefined",
+Callback = function(spam_send_predefined)
+    if spam_send_predefined then
+        getgenv().Feedback_Spam_Predefined = true
+        while getgenv().Feedback_Spam_Predefined == true do
+            task.wait(.1)
+            for _, msg in ipairs(Predefined_Feedback_Messages) do
+                task.wait(0.2)
+                for _, feedback_type in ipairs(Feedback_Types) do
+                    task.wait(0.2)
+                    getgenv().Send("feedback", msg, feedback_type, "pc")
+                end
+            end
+        end
+    else
+        getgenv().Feedback_Spam_Predefined = false
+    end
+end,})
+
+getgenv().RGBPhone_FEToggle = Tab5:CreateToggle({
+Name = "Rainbow Phone (FE)",
+CurrentValue = false,
+Flag = "ToggleRainbowPhone",
+Callback = function(rgb_phone_set)
+    if rgb_phone_set then
+        RGB_Phone(true)
+    else
+        RGB_Phone(false)
+    end
+end,})
+
+getgenv().FlashInvisiblity_Toggle = Tab2:CreateToggle({
+Name = "Flash Invisiblity (FE)",
+CurrentValue = false,
+Flag = "ToggleFlashInvisiblity",
+Callback = function(flash_invisible)
+    if flash_invisible then
+        invisible_spam(true)
+    else
+        invisible_spam(false)
+    end
+end,})
+
+getgenv().ToggleWalking_InGame = Tab2:CreateToggle({
+Name = "Toggle Walk (FE)",
+CurrentValue = false,
+Flag = "WalkingToggle",
+Callback = function(walking_state)
+    if walking_state then
+        toggle_walk(true)
+    else
+        toggle_walk(false)
+    end
+end,})
+
+local Has_Spoofed_Invis
+local Has_Spoofed_LifePay
+getgenv().Spoofed_LifePay_Premium = getgenv().Spoofed_LifePay_Premium or false
+getgenv().Spoofed_Invisibility = getgenv().Spoofed_Invisibility or false
+wait(0.1)
+if getgenv().Spoofed_Invisibility or getgenv().Spoofed_Invisibility == true then
+    Has_Spoofed_Invis = true
+else
+    Has_Spoofed_Invis = false
+end
+wait(0.1)
+if getgenv().Spoofed_LifePay_Premium or getgenv().Spoofed_LifePay_Premium == true then
+    Has_Spoofed_LifePay = true
+else
+    Has_Spoofed_LifePay = false
+end
+wait(0.2)
+getgenv().SpoofInvis = Tab2:CreateButton({
+Name = "Spoof Invisibility GamePass (free Invisibility)",
+Callback = function()
+    if Has_Spoofed_Invis or Has_Spoofed_Invis == true then
+        return getgenv().notify("Failure:", "You've already ran the Invisibility spoofer!", 5)
+    end
+
+    wait(0.1)
+    if not debug.getupvalue then return show_notification("[Error]:", "Not unsupported in your exploit!", "Error") end
+
+    debug.getupvalue(Data.initiate, 2)("invisible_bought", true)
+    wait(0.3)
+    getgenv().notify("Success!", "Check the 'Eye' icon at the top left of the screen!", 5)
+    wait()
+    getgenv().notify("Warning:", "People can still see you even with 'Invisibility' enabled! (sadly)", 5)
+end,})
+
+getgenv().SpoofLifePay = Tab2:CreateButton({
+Name = "Spoof LifePay (free premium perks, items, cars, etc)",
+Callback = function()
+    if Has_Spoofed_LifePay or Has_Spoofed_LifePay == true then
+        return getgenv().notify("Failure:", "You've already ran the LifePay spoofer!", 5)
+    end
+
+    wait(0.1)
+    if not debug.getupvalue then return show_notification("[Error]:", "Not unsupported in your exploit!", "Error") end
+
+    local update = debug.getupvalue(Data.initiate, 2)
+    update("is_verified", true)
+    wait(0.2)
+    getgenv().notify("Heads Up:", "Unfortunately premium houses despawn after spawning them with this.", 5)
+end,})
+
+getgenv().FlashWallpapers = Tab5:CreateToggle({
+Name = "Loop Change Wallpapers (FE)",
+CurrentValue = false,
+Flag = "AllWallpapersToggle",
+Callback = function(all_wallpapers)
+    if all_wallpapers then
+        loop_change_wallpaper_phone(true)
+    else
+        loop_change_wallpaper_phone(false)
+    end
+end,})
+
+local VEHICLE_NAME = "SchoolBus"
+local FLING_SPEED = 200
+local ANGULAR_FORCE = Vector3.new(200, 200, 200)
+local REJOIN_TIMEOUT = 30
+local REJOIN_POLL_RATE = 0.1
+
+getgenv().CarFlingEnabled = false
+getgenv().CarFlingConnection = nil
+
+function disable_car_fling()
+    getgenv().CarFlingEnabled = false
+    if getgenv().CarFlingConnection then
+        getgenv().CarFlingConnection:Disconnect()
+        getgenv().CarFlingConnection = nil
+    end
+    getgenv().notify("Success:", "Car Fling has been disabled.", 5)
+end
+
+function toggle_car_fling(target_player)
+    if getgenv().CarFlingEnabled then
+        disable_car_fling()
+        return getgenv().notify("Error:", "Car fling already running. Disabling.", 5)
+    end
+
+    spawn_any_vehicle(VEHICLE_NAME)
+    task.wait(1)
+
+    local vehicle
+    for i = 1, 50 do
+        for _, v in ipairs(Workspace.Vehicles:GetChildren()) do
+            if v:IsA("Model") and v:FindFirstChild("owner") and v.owner.Value == LocalPlayer then
+                vehicle = v
+                break
+            end
+        end
+        if vehicle then break end
+        task.wait(0.1)
+    end
+
+    if not vehicle then
+        return getgenv().notify("Failure:", "Could not find owned SchoolBus!", 5)
+    end
+
+    if vehicle:GetAttribute("locked") == false then
+        lock_vehicle(vehicle)
+    end
+
+    if not vehicle.PrimaryPart then
+        local root = vehicle:FindFirstChild("Chassis") or vehicle:FindFirstChildWhichIsA("BasePart")
+        if root then
+            vehicle.PrimaryPart = root
+        end
+    end
+
+    local seat = vehicle:FindFirstChildWhichIsA("VehicleSeat", true)
+    if seat and getgenv().Humanoid then
+        getgenv().Character:PivotTo(seat.CFrame * CFrame.new(0, 2, 0))
+        task.wait(0.2)
+        for i = 1, 10 do
+            seat:Sit(getgenv().Humanoid)
+            if seat.Occupant == getgenv().Humanoid then break end
+            task.wait(0.1)
+        end
+    else
+        return getgenv().notify("Failure:", "Seat not found or no Humanoid!", 5)
+    end
+
+    for _, part in ipairs(vehicle:GetDescendants()) do
+        if part:IsA("BasePart") then
+            local name = part.Name:lower()
+            if not string.find(name, "wheel") and not string.find(name, "tire") then
+                part.CanCollide = false
+            end
+        end
+    end
+
+    getgenv().CarFlingEnabled = true
+    getgenv().notify("Success:", "🚗 Car Fling enabled on: " .. tostring(target_player.Name), 5)
+
+    target_player.CharacterAdded:Connect(function()
+        getgenv().notify("Info:", "Target respawned. Retargeting...", 3)
+    end)
+
+    getgenv().CarFlingConnection = RunService.Heartbeat:Connect(function()
+        if not getgenv().CarFlingEnabled then return end
+
+        if not Players:FindFirstChild(target_player.Name) then
+            local rejoined = false
+            for i = 1, REJOIN_TIMEOUT / REJOIN_POLL_RATE do
+                if Players:FindFirstChild(target_player.Name) then
+                    rejoined = true
+                    target_player = Players:FindFirstChild(target_player.Name)
+                    break
+                end
+                task.wait(REJOIN_POLL_RATE)
+            end
+
+            if not rejoined then
+                getgenv().notify("Shutdown:", "Player did not return. Stopping fling.", 5)
+                return disable_car_fling()
+            end
+        end
+
+        local char = target_player.Character
+        local targetHRP = char and char:FindFirstChild("HumanoidRootPart")
+        local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+        if not targetHRP or not humanoid or not vehicle or not vehicle:IsDescendantOf(Workspace) then return end
+
+        if humanoid.SeatPart then
+            humanoid.Sit = false
+        end
+
+        local direction = (targetHRP.Position - vehicle:GetPivot().Position).Unit
+
+        vehicle:PivotTo(targetHRP.CFrame * CFrame.new(0, 2, 0))
+
+        if vehicle.PrimaryPart then
+            vehicle.PrimaryPart.AssemblyLinearVelocity = direction * FLING_SPEED
+            vehicle.PrimaryPart.AssemblyAngularVelocity = Vector3.new(100, 100, 100)
+        end
+
+        targetHRP.AssemblyLinearVelocity = direction * FLING_SPEED + Vector3.new(0, 100, 0)
+        targetHRP.AssemblyAngularVelocity = ANGULAR_FORCE
+    end)
+end
+
+getgenv().Car_Fling_FE = Tab3:CreateInput({
+Name = "Car Fling Plr (FE, Broken!)",
+PlaceholderText = "User Here, can shorten",
+RemoveTextAfterFocusLost = true,
+Callback = function(car_fling_plr)
+    local Target_Car_Fling = findplr(car_fling_plr)
+
+    if not Target_Car_Fling then
+        return getgenv().notify("Failure:", tostring(car_fling_plr).." does not exist!", 5)
+    end
+
+    if Target_Car_Fling.Character and Target_Car_Fling.Character:FindFirstChild("Humanoid") and getgenv().Character then
+        toggle_car_fling(Target_Car_Fling)
+    end
+end,})
+
+getgenv().FreeEmotesGUI = Tab2:CreateButton({
+Name = "Free Emotes GUI (UGC Emotes Supported!)",
+Callback = function()
+    free_emotes()
+end,})
+
+getgenv().StopCar_FlingScript = Tab3:CreateButton({
+Name = "Stop/Shutdown Car Fling",
+Callback = function()
+    disable_car_fling()
+end,})
+
+getgenv().TogglePhoneFE = Tab5:CreateToggle({
+Name = "Toggle Phone (FE)",
+CurrentValue = false,
+Flag = "TogglePhoneScript",
+Callback = function(toggle_phone_script)
+    if toggle_phone_script then
+        Toggle_Phone(true)
+    else
+        Toggle_Phone(false)
+    end
+end,})
+
+local AntiSit_WasEnabled = false
+local Anti_Sit_Connection
+wait(0.1)
+getgenv().Anti_Sit_Func = Tab2:CreateToggle({
+Name = "Anti Sit (FE, Fully Fixed!)",
+CurrentValue = false,
+Flag = "AntiSitScriptFunc",
+Callback = function(is_antisit_enabled)
+    if is_antisit_enabled then
+        local is_enabled = require(getgenv().Game_Folder:FindFirstChild("Seat")).enabled.get()
+
+        getgenv().Not_Ever_Sitting = true
+        AntiSit_WasEnabled = true
+
+        if not is_enabled or is_enabled == false then
+            Phone.show_notification("Failure:", "NoSit/AntiSit is already enabled!")
+            return notify("Failure:", "NoSit/AntiSit is already enabled!", 5)
+        end
+
+        getgenv().notify("Success:", "Anti-Sit/No-Sit is now enabled!", 5)
+        Phone.show_notification("Success:", "AntiSit/NoSit is now enabled!")
+        wait(0.2)
+        while getgenv().Not_Ever_Sitting == true do
+        task.wait()
+            require(getgenv().Game_Folder:FindFirstChild("Seat")).enabled.set(false)
+        end
+    else
+        AntiSit_WasEnabled = false
+        local is_enabled = require(getgenv().Game_Folder:FindFirstChild("Seat")).enabled.get()
+      
+        if is_enabled or is_enabled == true then
+            Phone.show_notification("Failure:", "Sitting is already enabled!")
+            return notify("Failure:", "Sitting is already enabled!", 5)
+        end
+
+        getgenv().Not_Ever_Sitting = false
+        wait(1)
+        require(getgenv().Game_Folder:FindFirstChild("Seat")).enabled.set(true)
+        wait(0.1)
+        notify("Success:", "Sitting is now enabled!", 5)
+        Phone.show_notification("Success:", "Sitting is now enabled!")
+    end
+end,})
+wait(0.2)
+local Phone_GUI = getgenv().PlayerGui:FindFirstChild("Phone")
+if not Phone_GUI then
+    if getgenv().NoNotifications_Phone then
+        getgenv().NoNotifications_Phone:Set(false)
+    end
+    getgenv().notify("Failure:", "Phone GUI does not exist in LocalPlayer's PlayerGui!", 5)
+end
+local Settings_Gui_Phone = Phone_GUI:FindFirstChild("Settings")
+if not Settings_Gui_Phone then
+    if getgenv().NoNotifications_Phone then
+        getgenv().NoNotifications_Phone:Set(false)
+    end
+    getgenv().notify("Failure:", "Settings GUI does not exist in Phone GUI!", 5)
+end
+local Master_Frame = Settings_Gui_Phone:FindFirstChild("MasterFrame")
+if not Master_Frame then
+    if getgenv().NoNotifications_Phone then
+        getgenv().NoNotifications_Phone:Set(false)
+    end
+    getgenv().notify("Failure:", "MasterFrame : Frame does not exist in Settings-Phone GUI!", 5)
+end
+local Holder_Frame = Master_Frame:FindFirstChild("Holder")
+if not Holder_Frame then
+    if getgenv().NoNotifications_Phone then
+        getgenv().NoNotifications_Phone:Set(false)
+    end
+end
+local Settings_Frame = Holder_Frame:FindFirstChild("Settings")
+if not Settings_Frame then
+    if getgenv().NoNotifications_Phone then
+        getgenv().NoNotifications_Phone:Set(false)
+    end
+end
+local SettingsSliderFrame = Settings_Frame:FindFirstChild("SettingsSliderFrame")
+if not SettingsSliderFrame then
+    if getgenv().NoNotifications_Phone then
+        getgenv().NoNotifications_Phone:Set(false)
+    end
+end
+
+local all_buttons_parent = SettingsSliderFrame:FindFirstChild("SettingsNotificationsHolder")
+if not all_buttons_parent then
+    if getgenv().NoNotifications_Phone then
+        getgenv().NoNotifications_Phone:Set(false)
+    end
+    getgenv().notify("Error:", "This was probably patched, cannot find SettingsNotifsHolder", 5)
+end
+
+local App_Modules = Phone_Module:FindFirstChild("AppModules")
+local Phone_Module = getgenv().Game_Folder:FindFirstChild("Phone")
+local Games = App_Modules:FindFirstChild("Games")
+local All_Apps = {}
+local all_buttons_tbl = {}
+
+local function FindModule(folder, name)
+    local found = folder:FindFirstChild(name)
+    if not found then
+        warn("Missing module:", name)
+    end
+    return found
+end
+
+local function collect_all_buttons()
+    for _, v in ipairs(all_buttons_parent:GetChildren()) do
+        if v:IsA("TextButton") then
+            table.insert(all_buttons_tbl, v)
+        end
+    end
+end
+
+local function isColorClose(color1, color2, tolerance)
+    tolerance = tolerance or 2
+    return math.abs(color1.R - color2.R) < tolerance / 255 and
+        math.abs(color1.G - color2.G) < tolerance / 255 and
+        math.abs(color1.B - color2.B) < tolerance / 255
+end
+
+local function isEnabled(button)
+    local toggleFrame = button:FindFirstChild("NotificationsToggle")
+    if toggleFrame and toggleFrame:IsA("Frame") then
+        return isColorClose(toggleFrame.BackgroundColor3, Color3.fromRGB(110, 220, 95))
+    end
+    return false
+end
+
+if type(all_buttons_tbl) == "table" and next(all_buttons_tbl) == nil then
+    collect_all_buttons()
+end
+
+local Old_WorkspaceFallen_Destroy_Height = getgenv().Workspace.FallenPartsDestroyHeight
+wait()
+local preset_modules = {
+    ["Balloon Game"] = FindModule(Games, "Balloon Game"),
+    ["Bouncy Bird"] = FindModule(Games, "Bouncy Bird"),
+    ["Monster Slayer"] = FindModule(Games, "Monster Slayer"),
+    ["Pocket Cookies"] = FindModule(Games, "Pocket Cookies"),
+    ["Stacking Blocks"] = FindModule(Games, "Stacking Blocks"),
+}
+
+for _, v in ipairs(App_Modules:GetChildren()) do
+    table.insert(All_Apps, v)
+end
+wait(0.3)
+getgenv().InfiniteYieldPremiumScript = Tab1:CreateButton({
+Name = "Infinite Premium (Infinite Yield BUT Better)",
+Callback = function()
+    getgenv().notify("Loading:", "This is basically Infinite Yield BUT better (has your settings to)", 5)
+    infinite_premium()
+end,})
+
+getgenv().NoNotifications_Phone = Tab5:CreateToggle({
+Name = "No Phone Notifications",
+CurrentValue = false,
+Flag = "DisableNotifsForPhone",
+Callback = function(phone_notifs_off)
+    if phone_notifs_off then
+        wait(0.1)
+        local Phone_Module = getgenv().Game_Folder:FindFirstChild("Phone")
+        local App_Modules = Phone_Module:FindFirstChild("AppModules")
+        local Games = App_Modules:FindFirstChild("Games")
+        local Games_Module = require(App_Modules:FindFirstChild("Games"))
+        getgenv().Notifications_Off = true
+        if not firesignal then
+            if getgenv().NoNotifications_Phone then
+                getgenv().NoNotifications_Phone:Set(false)
+            end
+            return getgenv().notify("Error:", "You cannot use this! 'firesignal' not supported!", 5)
+        end
+
+        function FireButtonEvent(button)
+            local Signals = {"Activated", "MouseButton1Down", "MouseButton2Down", "MouseButton1Click", "MouseButton2Click"}
+            if button and (button:IsA("ImageButton") or button:IsA("TextButton")) then
+                for _, signal in pairs(Signals) do
+                    if button[signal] then
+                        local success, err = pcall(function()
+                            firesignal(button[signal])
+                        end)
+                        if not success then
+                            warn("Failed to fire:", signal, err)
+                        end
+                    end
+                end
+            else
+                warn("Invalid button:", button)
+            end
+        end
+
+        task.wait(0.3)
+
+        for _, button in ipairs(all_buttons_tbl) do
+            if isEnabled(button) then
+                FireButtonEvent(button)
+            end
+        end
+        wait(0.1)
+        while getgenv().Notifications_Off == true do
+        wait(0.2)
+            for _, app in pairs(All_Apps) do
+                getgenv().Send("clear_notification_log", tostring(app.Name))
+                getgenv().Send("notification_settings", "Messages", false)
+                getgenv().Send("notification_settings", "LifeSnap", false)
+                getgenv().Send("notification_settings", "PhoneApp", false)
+                getgenv().Send("notification_settings", "Home", false)
+                getgenv().Send("notification_settings", "Matcher", false)
+                for _, button in ipairs(all_buttons_tbl) do
+                    if isEnabled(button) then
+                        FireButtonEvent(button)
+                    end
+                end
+            end
+        end
+    else
+        getgenv().Notifications_Off = false
+        getgenv().Notifications_Off = false
+    end
+end,})
+
+getgenv().KeepTrafficLights_Red_ToggleSwitch = Tab3:CreateToggle({
+Name = "Keep Traffic Lights Red (FE)",
+CurrentValue = false,
+Flag = "LoopTrafficLightsRedToggle",
+Callback = function(traffic_light_spam)
+    if traffic_light_spam then
+        local Map = getgenv().Workspace:FindFirstChild("Map")
+        if not Map then
+            getgenv().KeepTrafficLights_Red_ToggleSwitch:Set(false)
+            getgenv().KeepTrafficLights_Red = false
+            return getgenv().notify("Failure:", "Map doesn't exist in Workspace! (???)", 5)
+        end
+        local TrafficSigns = Map:FindFirstChild("TrafficSignals")
+        if not TrafficSigns then
+            getgenv().KeepTrafficLights_Red_ToggleSwitch:Set(false)
+            getgenv().KeepTrafficLights_Red = false
+            return getgenv().notify("Failure:", "TrafficSignals doesn't exist in Map Folder! (patched?)", 5)
+        end
+
+        getgenv().KeepTrafficLights_Red = true
+        while getgenv().KeepTrafficLights_Red == true do
+        wait(0.5)
+            for _, v in ipairs(TrafficSigns:GetDescendants()) do
+                if v:IsA("ClickDetector") and v.Parent.Name == "CrosswalkSwitch" then
+                    getgenv().Send("cd", v)
+                end
+            end
+        end
+    else
+        getgenv().KeepTrafficLights_Red = false
+    end
+end,})
+
+getgenv().PhoneFlashlightToggle = Tab5:CreateToggle({
+Name = "Phone Flashlight (FE)",
+CurrentValue = false,
+Flag = "PhoneFlashlightToggle",
+Callback = function(flashlight_phone)
+    if flashlight_phone then
+        flashlight(true)
+    else
+        flashlight(false)
+    end
+end,})
+
+getgenv().DisableNotificationsScript = Tab1:CreateButton({
+Name = "Disable Notifications",
+Callback = function()
+    print("Disabled notifications successfully.")
+    getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub = true
+end,})
+
+getgenv().EnableNotificationsScript = Tab1:CreateButton({
+Name = "Enable Notifications",
+Callback = function()
+    print("Enabled notifications successfully.")
+    getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub = false
+end,})
+
+getgenv().IgnoreNotifications_Disable = Tab1:CreateToggle({
+Name = "Toggle notification visibility (enable/disable notifs)",
+CurrentValue = getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub,
+Flag = "IgnoreNotificationsInstead",
+Callback = function(notificatios_enabled)
+    if notifications_enabled then
+        getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub = false
+    else
+        getgenv().Is_ActivelyIgnoring_NotAllowing_Notifications_Flames_Hub = true
+    end
+end,})
+
+local Humanoid_Vehicles = {
+    "Skateboard",
+    "Wheelchair"
+}
+local NormalSpeed_For_Humanoid_Vehicle = tonumber(getgenv().Humanoid.WalkSpeed)
+
+local function in_humanoid_vehicle(PlayerOrName)
+    local HumanoidVehicles = getgenv().Workspace:FindFirstChild("HumanoidVehicles")
+    if not HumanoidVehicles then 
+        getgenv().notify("Failure:", "HumanoidVehicles Folder doesn't exist in Workspace! (patched?)", 5)
+        return nil
+    end
+
+    local Player
+    if typeof(PlayerOrName) == "string" then
+        Player = getgenv().Players:FindFirstChild(PlayerOrName)
+        if not Player then return nil end
+    else
+        Player = PlayerOrName
+    end
+
+    local Target_Character, humanoid
+
+    if Player == getgenv().LocalPlayer then
+        Target_Character = getgenv().Character
+        humanoid = getgenv().Humanoid
+    else
+        Target_Character = Player.Character or Player.CharacterAdded:Wait()
+        if not Target_Character then return end
+
+        humanoid = Target_Character:FindFirstChildOfClass("Humanoid") or Target_Character:WaitForChild("Humanoid", 2)
+    end
+
+    if not humanoid then return end
+
+    local vehicleAttr = humanoid:GetAttribute("InHumanoidVehicle")
+    if not vehicleAttr then return end
+
+    if table.find(Humanoid_Vehicles, vehicleAttr) then
+        return vehicleAttr
+    end
+
+    return nil
+end
+
+getgenv().HumanoidVehicleSpeed = Tab4:CreateSlider({
+Name = "Humanoid Vehicle Speed",
+Range = {5, 750},
+Increment = 3,
+Suffix = "",
+CurrentValue = tonumber(NormalSpeed_For_Humanoid_Vehicle),
+Flag = "CurrentHumanoidVehicleSpeed",
+Callback = function(humanoid_vehicle_speed_set)
+    if not in_humanoid_vehicle(getgenv().LocalPlayer) then
+        NormalSpeed_For_Humanoid_Vehicle = humanoid_vehicle_speed_set
+        return 
+    end
+    
+    NormalSpeed_For_Humanoid_Vehicle = humanoid_vehicle_speed_set
+    wait(0.2)
+    getgenv().Humanoid.WalkSpeed = NormalSpeed_For_Humanoid_Vehicle
+end,})
+
+getgenv().ModHumanoidVehicle = Tab4:CreateButton({
+Name = "Mod Humanoid Vehicle Speed (Skateboard, WheelChair, etc)",
+Callback = function()
+    local HumanoidVehicles = getgenv().Workspace:FindFirstChild("HumanoidVehicles")
+    if not HumanoidVehicles then
+        return getgenv().notify("Failure:", "HumanoidVehicles Folder doesn't exist in Workspace! (patched?)", 5)
+    end
+    if not in_humanoid_vehicle(getgenv().LocalPlayer) then
+        return getgenv().notify("Failure:", "You're not in a Wheelchair or Skateboard!", 5)
+    end
+
+    getgenv().Humanoid.WalkSpeed = NormalSpeed_For_Humanoid_Vehicle
+end,})
+
+getgenv().OpenAllDoors_OnMap_Toggle = Tab3:CreateToggle({
+Name = "Open ALL DoubleDoors (FE, can lag)",
+CurrentValue = false,
+Flag = "OpeningAllDoubleDoorsOnTheMapToggle",
+Callback = function(opening_all_double_doors_FE)
+    if opening_all_double_doors_FE then
+        local Map = getgenv().Workspace:FindFirstChild("Map")
+
+        getgenv().OpenAll_DoubleDoors_Map = true
+        while getgenv().OpenAll_DoubleDoors_Map == true do
+        wait(0.5)
+            for _, v in ipairs(Map:GetDescendants()) do
+                if v:IsA("Model") and v.Name == "DoubleDoor" or string.find(v.Name:lower(), "doubledoor") then
+                    getgenv().Send("attempt_open_double", v)
+                end
+            end
+        end
+    else
+        getgenv().OpenAll_DoubleDoors_Map = false
+    end
+end,})
+
+getgenv().OpenAllSlidingDoors_Toggle_FE = Tab3:CreateToggle({
+Name = "Open All Sliding Doors (FE, may not work)",
+CurrentValue = false,
+Flag = "OpeningAllSlidingDoorsOnMap",
+Callback = function(opening_all_sliding_doors)
+    if opening_all_sliding_doors then
+        getgenv().OpenAll_Sliding_Doors_Map = true
+        while getgenv().OpenAll_Sliding_Doors_Map == true do
+        wait(0.5)
+            for _, v in ipairs(Map:GetDescendants()) do
+                if v:IsA("Model") and v.Name == "SlidingDoor" then
+                    getgenv().Send("attempt_open_slide", v)
+                end
+            end
+        end
+    else
+        getgenv().OpenAll_Sliding_Doors_Map = false
+        wait()
+        getgenv().OpenAll_Sliding_Doors_Map = false
+    end
+end,})
+
+getgenv().ToolSounds_Volume_Table = getgenv().ToolSounds_Volume_Table or {}
+wait(0.2)
+getgenv().MuteAll_Tools_NotFE = Tab3:CreateToggle({
+Name = "Mute All Tools (Not FE)",
+CurrentValue = false,
+Flag = "MutingAllAnnoyingToolsNotFE",
+Callback = function(muting_all_annoying_tools)
+    local Placed_Tools = getgenv().Workspace:FindFirstChild("PlacedModels")
+    if not Placed_Tools then
+        getgenv().muting_all_tools_currently = false
+        getgenv().MuteAll_Tools_NotFE:Set(false)
+        return getgenv().notify("Failure:", "PlacedModels Folder doesn't exist in Workspace! (patched?)", 5)
+    end
+
+    if muting_all_annoying_tools then
+        getgenv().muting_all_tools_currently = true
+        while getgenv().muting_all_tools_currently do
+            task.wait(0.2)
+            for _, v in ipairs(Placed_Tools:GetDescendants()) do
+                if v:IsA("Sound") and v.Playing then
+                    if getgenv().ToolSounds_Volume_Table[v] == nil then
+                        getgenv().ToolSounds_Volume_Table[v] = v.Volume
+                    end
+                    v.Volume = 0
+                end
+            end
+        end
+    else
+        getgenv().muting_all_tools_currently = false
+        task.wait(0.2)
+        for sound, oldVol in pairs(getgenv().ToolSounds_Volume_Table) do
+            if sound and sound:IsA("Sound") then
+                sound.Volume = oldVol or 1
+            end
+        end
+        if next(getgenv().ToolSounds_Volume_Table) then
+            table.clear(getgenv().ToolSounds_Volume_Table)
+        end
+    end
+end,})
+
+local Rain = require(getgenv().LocalPlayer:FindFirstChildOfClass("PlayerScripts"):FindFirstChild("RainScript"):FindFirstChild("Rain", true)) or require(getgenv().LocalPlayer:FindFirstChildWhichIsA("PlayerScripts"):FindFirstChild("RainScript"):FindFirstChild("Rain"))
+local rainbowConnection
+task.wait(0.2)
+getgenv().startRainbow = function()
+    if rainbowConnection then rainbowConnection:Disconnect() end
+    
+    local hue = 0
+    rainbowConnection = getgenv().RunService.RenderStepped:Connect(function(deltaTime)
+        hue = (hue + deltaTime * 0.1) % 1
+        Rain:SetColor(Color3.fromHSV(hue, 1, 1))
+    end)
+end
+task.wait(0.2)
+getgenv().stopRainbow = function()
+    local Rain = require(getgenv().LocalPlayer:FindFirstChildOfClass("PlayerScripts"):FindFirstChild("RainScript"):FindFirstChild("Rain", true)) or require(getgenv().LocalPlayer:FindFirstChildWhichIsA("PlayerScripts"):FindFirstChild("RainScript"):FindFirstChild("Rain"))
+    if not Rain then return getgenv().notify("Failure:", "Rain ModuleScript doesn't exist (destroyed?)", 5) end
+    if rainbowConnection then
+        rainbowConnection:Disconnect()
+        rainbowConnection = nil
+    end
+    getgenv().ChangeToNight_Time = false
+    Rain:Disable()
+    Rain:SetColor(Color3.fromRGB(255, 255, 255))
+    Rain:SetVolume(0.2)
+    Rain:SetTransparency(0)
+    getgenv().ChangeToNight_Time = false
+end
+task.wait(0.1)
+getgenv().RainbowRain_NotFE = Tab3:CreateToggle({
+Name = "Rainbow Rain (Not FE, Working!)",
+CurrentValue = false,
+Flag = "NotFERainbowRain",
+Callback = function(rainbow_rain_toggle)
+    if rainbow_rain_toggle then
+        local RunService = getgenv().RunService
+        local Rain_Script = getgenv().LocalPlayer:FindFirstChildWhichIsA("PlayerScripts"):FindFirstChild("RainScript")
+        local Rain_Module = Rain_Script:FindFirstChild("Rain") or Rain_Script:WaitForChild("Rain", 3)
+        if not Rain_Module then
+            return getgenv().notify("Failure:", "Rain ModuleScript was not found!", 5)
+        end
+        local Rain = require(Rain_Module)
+        wait(0.1)
+        getgenv().Rainbow_Rain = true
+        wait()
+        Rain:Enable()
+        Rain:SetVolume(0.8)
+        Rain:SetDirection(Vector3.new(0, -1, 0))
+        Rain:SetTransparency(0)
+        getgenv().startRainbow()
+        getgenv().ChangeToNight_Time = true
+        while getgenv().ChangeToNight_Time == true do
+        task.wait()
+            getgenv().Lighting.ClockTime = 1
+            getgenv().Lighting.Brightness = 0
+            getgenv().Lighting.FogEnd = 0
+            getgenv().Lighting.FogColor = Color3.fromRGB(0, 0, 0)
+        end
+    else
+        getgenv().Rainbow_Rain = false
+        getgenv().ChangeToNight_Time = false
+        getgenv().stopRainbow()
+    end
+end,})
+
+getgenv().NightVision_FEToggle = Tab2:CreateToggle({
+Name = "Night Vision (FE)",
+CurrentValue = false,
+Flag = "NightVisionToggleFE",
+Callback = function(night_vision_toggle)
+    if night_vision_toggle then
+        night_vision(true)
+    else
+        night_vision(false)
+    end
+end,})
+
+getgenv().SpamFire_FEToggle = Tab3:CreateToggle({
+Name = "Spam Fire (FE)",
+CurrentValue = false,
+Flag = "SpamFireToggleFE",
+Callback = function(spam_fire_toggle)
+    if spam_fire_toggle then
+        getgenv().spamming_flames(true)
+    else
+        getgenv().spamming_flames(false)
+    end
+end,})
+
+getgenv().HideFire_FEToggle = Tab3:CreateToggle({
+Name = "Hide Fire (FE)",
+CurrentValue = false,
+Flag = "HideFireToggleFE",
+Callback = function(hide_fire_toggle)
+    if hide_fire_toggle then
+        getgenv().CompletelyHideFlamesComingIn(true)
+    else
+        getgenv().CompletelyHideFlamesComingIn(false)
+    end
+end,})
+
+getgenv().Invisibility_Toggle_FE = Tab2:CreateToggle({
+Name = "Invisibility (FE)",
+CurrentValue = false,
+Flag = "InvisibilityToggleFE",
+Callback = function(invisibility_toggle)
+    if invisibility_toggle then
+        set_invisible(true)
+    else
+        set_invisible(false)
+    end
+end,})
+
+getgenv().AntiFling_FEToggle = Tab2:CreateToggle({
+Name = "Anti Fling (FE)",
+CurrentValue = false,
+Flag = "AntiFlingToggleFE",
+Callback = function(anti_fling_toggle)
+    if anti_fling_toggle then
+        getgenv().AntiFlingEnabled = true
+        while getgenv().AntiFlingEnabled == true do
+        task.wait()
+            getgenv().Character:FindFirstChild("HumanoidRootPart").AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            getgenv().Character:FindFirstChild("HumanoidRootPart").AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+        end
+    else
+        getgenv().AntiFlingEnabled = false
+    end
+end,})
+
+getgenv().AntiVoid_FEToggle = Tab2:CreateToggle({
+Name = "Anti Void (FE)",
+CurrentValue = false,
+Flag = "AntiVoidToggleFE",
+Callback = function(anti_void_toggle)
+    if anti_void_toggle then
+        getgenv().AntiVoidEnabled = true
+        while getgenv().AntiVoidEnabled == true do
+        task.wait()
+            if getgenv().Character:FindFirstChild("HumanoidRootPart").Position.Y <= -400 then
+                getgenv().Character:FindFirstChild("HumanoidRootPart").CFrame = getgenv().Workspace:FindFirstChild("Spawn").CFrame
+            end
+        end
+    else
+        getgenv().AntiVoidEnabled = false
+    end
+end,})
+
+getgenv().NoClip_FEToggle = Tab2:CreateToggle({
+Name = "No Clip (FE)",
+CurrentValue = false,
+Flag = "NoClipToggleFE",
+Callback = function(no_clip_toggle)
+    if no_clip_toggle then
+        getgenv().NoClipEnabled = true
+        while getgenv().NoClipEnabled == true do
+            task.wait()
+            for _, v in ipairs(getgenv().Character:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = false
+                end
+            end
+        end
+    else
+        getgenv().NoClipEnabled = false
+        for _, v in ipairs(getgenv().Character:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = true
+            end
+        end
+    end
+end,})
+
+getgenv().Fly_FEToggle = Tab2:CreateToggle({
+Name = "Fly (FE)",
+CurrentValue = false,
+Flag = "FlyToggleFE",
+Callback = function(fly_toggle)
+    if fly_toggle then
+        getgenv().FlyEnabled = true
+        local flySpeed = 100
+        local TweenService = getgenv().TweenService
+        local HumanoidRootPart = getgenv().Character:FindFirstChild("HumanoidRootPart")
+        local BodyVelocity = Instance.new("BodyVelocity")
+        BodyVelocity.MaxForce = Vector3.new(400000, 400000, 400000)
+        BodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        BodyVelocity.Parent = HumanoidRootPart
+
+        local UserInputService = getgenv().UserInputService
+        local Camera = getgenv().Workspace.CurrentCamera
+        local lastInput = Vector3.new(0, 0, 0)
+        local lastSpace = false
+
+        local function updateVelocity()
+            local forward = Camera.CFrame.LookVector
+            local right = Camera.CFrame.RightVector
+            local up = Vector3.new(0, 1, 0)
+
+            local input = Vector3.new(0, 0, 0)
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                input = input + forward
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                input = input - forward
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                input = input - right
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                input = input + right
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                input = input + up
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                input = input - up
+            end
+
+            if input.Magnitude > 0 then
+                lastInput = input.Unit
+            else
+                lastInput = Vector3.new(0, 0, 0)
+            end
+
+            BodyVelocity.Velocity = lastInput * flySpeed
+        end
+
+        local connection
+        connection = getgenv().RunService.Heartbeat:Connect(function()
+            if not getgenv().FlyEnabled then
+                connection:Disconnect()
+                BodyVelocity:Destroy()
+                return
+            end
+            updateVelocity()
+        end)
+    else
+        getgenv().FlyEnabled = false
+    end
+end,})
+
+getgenv().InfiniteJump_FEToggle = Tab2:CreateToggle({
+Name = "Infinite Jump (FE)",
+CurrentValue = false,
+Flag = "InfiniteJumpToggleFE",
+Callback = function(infinite_jump_toggle)
+    if infinite_jump_toggle then
+        getgenv().InfiniteJumpEnabled = true
+        local UserInputService = getgenv().UserInputService
+        UserInputService.JumpRequest:Connect(function()
+            if getgenv().InfiniteJumpEnabled then
+                getgenv().Humanoid:ChangeState("Jumping")
+            end
+        end)
+    else
+        getgenv().InfiniteJumpEnabled = false
+    end
+end,})
+
+getgenv().AntiReport_FEToggle = Tab1:CreateToggle({
+Name = "Anti Report (FE)",
+CurrentValue = false,
+Flag = "AntiReportToggleFE",
+Callback = function(anti_report_toggle)
+    if anti_report_toggle then
+        anti_report_func()
+    else
+        getgenv().notify("Failure:", "You cannot disable Anti Report, you have to rejoin the game!", 5)
+    end
+end,})
+
+getgenv().HighlightAllCars_FEToggle = Tab4:CreateToggle({
+Name = "Highlight All Cars (FE)",
+CurrentValue = false,
+Flag = "HighlightAllCarsToggleFE",
+Callback = function(highlight_all_cars_toggle)
+    if highlight_all_cars_toggle then
+        highlight_all_cars(true)
+    else
+        highlight_all_cars(false)
+    end
+end,})
+
+getgenv().RainbowHighlightAllCars_FEToggle = Tab4:CreateToggle({
+Name = "Rainbow Highlight All Cars (FE)",
+CurrentValue = false,
+Flag = "RainbowHighlightAllCarsToggleFE",
+Callback = function(rainbow_highlight_all_cars_toggle)
+    if rainbow_highlight_all_cars_toggle then
+        getgenv().rainbow_highlight_mode = true
+    else
+        getgenv().rainbow_highlight_mode = false
+    end
+end,})
+
+getgenv().MuteAllCarSirens_FEToggle = Tab4:CreateToggle({
+Name = "Mute All Car Sirens (FE)",
+CurrentValue = false,
+Flag = "MuteAllCarSirensToggleFE",
+Callback = function(mute_all_car_sirens_toggle)
+    if mute_all_car_sirens_toggle then
+        toggle_all_car_sirens(true)
+    else
+        toggle_all_car_sirens(false)
+    end
+end,})
+
+getgenv().MuteOwnCarSirens_FEToggle = Tab4:CreateToggle({
+Name = "Mute Own Car Sirens (FE)",
+CurrentValue = false,
+Flag = "MuteOwnCarSirensToggleFE",
+Callback = function(mute_own_car_sirens_toggle)
+    if mute_own_car_sirens_toggle then
+        toggle_siren_sound(true)
+    else
+        toggle_siren_sound(false)
+    end
+end,})
+
+getgenv().SitInVehicle_FEToggle = Tab4:CreateToggle({
+Name = "Sit In Vehicle (FE)",
+CurrentValue = false,
+Flag = "SitInVehicleToggleFE",
+Callback = function(sit_in_vehicle_toggle)
+    if sit_in_vehicle_toggle then
+        sit_in_vehicle(get_vehicle())
+    else
+        getgenv().notify("Failure:", "You cannot unsit from a vehicle using this, sorry!", 5)
+    end
+end,})
+
+getgenv().LockVehicle_FEToggle = Tab4:CreateToggle({
+Name = "Lock Vehicle (FE)",
+CurrentValue = false,
+Flag = "LockVehicleToggleFE",
+Callback = function(lock_vehicle_toggle)
+    if lock_vehicle_toggle then
+        lock_vehicle(get_vehicle())
+    else
+        getgenv().notify("Failure:", "You cannot unlock a vehicle using this, sorry!", 5)
+    end
+end,})
+
+getgenv().TPVehicleToPlayer_FEToggle = Tab4:CreateToggle({
+Name = "TP Vehicle To Player (FE)",
+CurrentValue = false,
+Flag = "TPVehicleToPlayerToggleFE",
+Callback = function(tp_vehicle_to_player_toggle)
+    if tp_vehicle_to_player_toggle then
+        vehicle_tp(get_vehicle(), getgenv().Character)
+    else
+        getgenv().notify("Failure:", "You cannot teleport a vehicle away from you using this, sorry!", 5)
+    end
+end,})
+
+getgenv().VehicleKillPlayer_FEToggle = Tab4:CreateToggle({
+Name = "Vehicle Kill Player (FE)",
+CurrentValue = false,
+Flag = "VehicleKillPlayerToggleFE",
+Callback = function(vehicle_kill_player_toggle)
+    if vehicle_kill_player_toggle then
+        local TargetPlayer = findplr("random")
+        if TargetPlayer then
+            vehicle_kill_player(TargetPlayer)
+        else
+            getgenv().notify("Failure:", "No valid target found!", 5)
+        end
+    else
+        getgenv().notify("Failure:", "You cannot stop vehicle kill using this, sorry!", 5)
+    end
+end,})
+
+getgenv().VehicleBringPlayer_FEToggle = Tab4:CreateToggle({
+Name = "Vehicle Bring Player (FE)",
+CurrentValue = false,
+Flag = "VehicleBringPlayerToggleFE",
+Callback = function(vehicle_bring_player_toggle)
+    if vehicle_bring_player_toggle then
+        local TargetPlayer = findplr("random")
+        if TargetPlayer then
+            vehicle_bring_player(TargetPlayer)
+        else
+            getgenv().notify("Failure:", "No valid target found!", 5)
+        end
+    else
+        getgenv().notify("Failure:", "You cannot stop vehicle bring using this, sorry!", 5)
+    end
+end,})
+
+getgenv().VehicleVoidPlayer_FEToggle = Tab4:CreateToggle({
+Name = "Vehicle Void Player (FE)",
+CurrentValue = false,
+Flag = "VehicleVoidPlayerToggleFE",
+Callback = function(vehicle_void_player_toggle)
+    if vehicle_void_player_toggle then
+        local TargetPlayer = findplr("random")
+        if TargetPlayer then
+            vehicle_void_player(TargetPlayer)
+        else
+            getgenv().notify("Failure:", "No valid target found!", 5)
+        end
+    else
+        getgenv().notify("Failure:", "You cannot stop vehicle void using this, sorry!", 5)
+    end
+end,})
+
+getgenv().VehicleSkydivePlayer_FEToggle = Tab4:CreateToggle({
+Name = "Vehicle Skydive Player (FE)",
+CurrentValue = false,
+Flag = "VehicleSkydivePlayerToggleFE",
+Callback = function(vehicle_skydive_player_toggle)
+    if vehicle_skydive_player_toggle then
+        local TargetPlayer = findplr("random")
+        if TargetPlayer then
+            vehicle_skydive_player(TargetPlayer)
+        else
+            getgenv().notify("Failure:", "No valid target found!", 5)
+        end
+    else
+        getgenv().notify("Failure:", "You cannot stop vehicle skydive using this, sorry!", 5)
+    end
+end,})
+
+getgenv().BringPlayerToPlayer_FEToggle = Tab4:CreateToggle({
+Name = "Bring Player To Player (FE)",
+CurrentValue = false,
+Flag = "BringPlayerToPlayerToggleFE",
+Callback = function(bring_player_to_player_toggle)
+    if bring_player_to_player_toggle then
+        local TargetPlayer = findplr("random")
+        local DestinationPlayer = findplr("random")
+        if TargetPlayer and DestinationPlayer then
+            bring_player_to_player(TargetPlayer, DestinationPlayer)
+        else
+            getgenv().notify("Failure:", "No valid target or destination found!", 5)
+        end
+    else
+        getgenv().notify("Failure:", "You cannot stop bring player to player using this, sorry!", 5)
+    end
+end,})
+
+getgenv().DestroyAllVehicles_FEToggle = Tab4:CreateToggle({
+Name = "Destroy All Vehicles (FE)",
+CurrentValue = false,
+Flag = "DestroyAllVehiclesToggleFE",
+Callback = function(destroy_all_vehicles_toggle)
+    if destroy_all_vehicles_toggle then
+        destroy_all_vehicles()
+    else
+        getgenv().notify("Failure:", "You cannot stop destroy all vehicles using this, sorry!", 5)
+    end
+end,})
+
+getgenv().VoidLoop_FEToggle = Tab4:CreateToggle({
+Name = "Void Loop (FE)",
+CurrentValue = false,
+Flag = "VoidLoopToggleFE",
+Callback = function(void_loop_toggle)
+    if void_loop_toggle then
+        local TargetPlayer = findplr("random")
+        if TargetPlayer then
+            getgenv().void_loop_enabled = true
+            start_void_loop(TargetPlayer)
+        else
+            getgenv().notify("Failure:", "No valid target found!", 5)
+        end
+    else
+        getgenv().void_loop_enabled = false
+    end
+end,})
+
+getgenv().ServerAdminTP_FEToggle = Tab1:CreateToggle({
+Name = "Server Admin TP (FE)",
+CurrentValue = false,
+Flag = "ServerAdminTPToggleFE",
+Callback = function(server_admin_tp_toggle)
+    if server_admin_tp_toggle then
+        local TargetPlayer = findplr("random")
+        if TargetPlayer then
+            server_admin_tp(TargetPlayer)
+        else
+            getgenv().notify("Failure:", "No valid target found!", 5)
+        end
+    else
+        getgenv().notify("Failure:", "You cannot stop server admin TP using this, sorry!", 5)
+    end
+end,})
+
+getgenv().ChangeRPName_FEToggle = Tab2:CreateToggle({
+Name = "Change RP Name (FE)",
+CurrentValue = false,
+Flag = "ChangeRPNameToggleFE",
+Callback = function(change_rp_name_toggle)
+    if change_rp_name_toggle then
+        change_RP_Name("Flames Hub User")
+    else
+        getgenv().notify("Failure:", "You cannot change RP name back using this, sorry!", 5)
+    end
+end,})
+
+getgenv().ChangeBio_FEToggle = Tab2:CreateToggle({
+Name = "Change Bio (FE)",
+CurrentValue = false,
+Flag = "ChangeBioToggleFE",
+Callback = function(change_bio_toggle)
+    if change_bio_toggle then
+        change_bio("Flames Hub User")
+    else
+        getgenv().notify("Failure:", "You cannot change bio back using this, sorry!", 5)
+    end
+end,})
+
+getgenv().ChangeLifeSnapText_FEToggle = Tab1:CreateToggle({
+Name = "Change LifeSnap Text (FE)",
+CurrentValue = false,
+Flag = "ChangeLifeSnapTextToggleFE",
+Callback = function(change_lifesnap_text_toggle)
+    if change_lifesnap_text_toggle then
+        set_lifesnap_snap_text("Flames Hub On Top!")
+    else
+        getgenv().notify("Failure:", "You cannot change LifeSnap text back using this, sorry!", 5)
+    end
+end,})
+
+getgenv().ChangeLifeSnapTime_FEToggle = Tab1:CreateToggle({
+Name = "Change LifeSnap Time (FE)",
+CurrentValue = false,
+Flag = "ChangeLifeSnapTimeToggleFE",
+Callback = function(change_lifesnap_time_toggle)
+    if change_lifesnap_time_toggle then
+        set_lifesnap_snap_time("inf")
+    else
+        getgenv().notify("Failure:", "You cannot change LifeSnap time back using this, sorry!", 5)
+    end
+end,})
+
+getgenv().ChangePhoneColor_FEToggle = Tab5:CreateToggle({
+Name = "Change Phone Color (FE)",
+CurrentValue = false,
+Flag = "ChangePhoneColorToggleFE",
+Callback = function(change_phone_color_toggle)
+    if change_phone_color_toggle then
+        change_phone_color(Color3.fromRGB(255, 0, 0))
+    else
+        getgenv().notify("Failure:", "You cannot change phone color back using this, sorry!", 5)
+    end
+end,})
+
+getgenv().ChangePhoneWallpaper_FEToggle = Tab5:CreateToggle({
+Name = "Change Phone Wallpaper (FE)",
+CurrentValue = false,
+Flag = "ChangePhoneWallpaperToggleFE",
+Callback = function(change_phone_wallpaper_toggle)
+    if change_phone_wallpaper_toggle then
+        change_phone_wallpaper(1)
+    else
+        getgenv().notify("Failure:", "You cannot change phone wallpaper back using this, sorry!", 5)
+    end
+end,})
+
+getgenv().GetTool_FEToggle = Tab3:CreateToggle({
+Name = "Get Tool (FE)",
+CurrentValue = false,
+Flag = "GetToolToggleFE",
+Callback = function(get_tool_toggle)
+    if get_tool_toggle then
+        get_tool("Hammer")
+    else
+        getgenv().notify("Failure:", "You cannot remove tool using this, sorry!", 5)
+    end
+end,})
+
+getgenv().RemoveTools_FEToggle = Tab3:CreateToggle({
+Name = "Remove Tools (FE)",
+CurrentValue = false,
+Flag = "RemoveToolsToggleFE",
+Callback = function(remove_tools_toggle)
+    if remove_tools_toggle then
+        remove_tools()
+    else
+        getgenv().notify("Failure:", "You cannot get tools back using this, sorry!", 5)
+    end
+end,})
+
+getgenv().CallNotifications_FEToggle = Tab5:CreateToggle({
+Name = "Call Notifications (FE)",
+CurrentValue = false,
+Flag = "CallNotificationsToggleFE",
+Callback = function(call_notifications_toggle)
+    if call_notifications_toggle then
+        set_call_notifications(true)
+    else
+        set_call_notifications(false)
+    end
+end,})
+
+getgenv().ShowNotification_FEToggle = Tab5:CreateToggle({
+Name = "Show Notification (FE)",
+CurrentValue = false,
+Flag = "ShowNotificationToggleFE",
+Callback = function(show_notification_toggle)
+    if show_notification_toggle then
+        show_notification("Flames Hub", "This is a test notification!", "Normal")
+    else
+        getgenv().notify("Failure:", "You cannot hide notification using this, sorry!", 5)
+    end
+end,})
+
+getgenv().Emote_FEToggle = Tab2:CreateToggle({
+Name = "Emote (FE)",
+CurrentValue = false,
+Flag = "EmoteToggleFE",
+Callback = function(emote_toggle)
+    if emote_toggle then
+        do_emote("griddy")
+    else
+        disable_emoting()
+    end
+end,})
+
+getgenv().EmoteSelector_FE = Tab2:CreateDropdown({
+Name = "Emote Selector (FE)",
+Options = EmoteNames,
+CurrentOption = "",
+MultipleOptions = false,
+Flag = "EmoteSelectorDropdown",
+Callback = function(emote_selected)
+    do_emote(emote_selected)
+end,})
+
+getgenv().LifeTogether_RP_ScriptHub_Loaded = true
+getgenv().notify("Success:", "Flames Hub loaded successfully!", 5)
+Play_Notification_Sound()
+wait(0.2)
+getgenv().notify("Welcome!", "Welcome to Flames Hub! Enjoy your stay!", 5)
+wait(0.1)
+getgenv().notify("Heads Up:", "Some features may be broken, but most should work!", 5)
+wait(0.1)
+getgenv().notify("Warning:", "This script is for educational purposes only!", 5)
+[file content end]
